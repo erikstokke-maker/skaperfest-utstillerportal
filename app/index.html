@@ -1,0 +1,1427 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Skaperfest</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap">
+<style>
+/* Layout: app shell. Navy sidebar with views (overview, each event, participants, log); main pane shows the selected view. Stacks under a top bar on phones. */
+:root{
+  --bg:#F7F7F7; --surface:#ffffff; --ink:#161738; --muted:#5d5e7a; --line:#D9D8D6;
+  --side:#161738; --side-ink:#ffffff; --side-muted:#a6a6c0; --side-hover:#2a2b55;
+  --yellow:#F8E430; --yellow-dark:#EDC43B; --accent:#775399; --purple:#775399;
+  --done:#117260; --done-bg:#daf6f0; --late:#A84375; --late-bg:#fae3ee;
+  --soon:#6b5600; --soon-bg:#fcf4ae; --idle-bg:#ecebea; --focus:#775399;
+  --font:"Titillium Web","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#080A28; --surface:#161738; --ink:#f3f3f8; --muted:#a9a9c4; --line:#33345c;
+  --side:#161738; --side-ink:#ffffff; --side-muted:#a6a6c0; --side-hover:#2a2b55;
+  --yellow:#F8E430; --yellow-dark:#EDC43B; --accent:#c3a0e6; --purple:#c3a0e6;
+  --done:#3ed9b8; --done-bg:#0f3a38; --late:#f08fbb; --late-bg:#42193a;
+  --soon:#F8E430; --soon-bg:#3a3618; --idle-bg:#262750; --focus:#c3a0e6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#080A28; --surface:#161738; --ink:#f3f3f8; --muted:#a9a9c4; --line:#33345c;
+  --side:#161738; --side-ink:#ffffff; --side-muted:#a6a6c0; --side-hover:#2a2b55;
+  --yellow:#F8E430; --yellow-dark:#EDC43B; --accent:#c3a0e6; --purple:#c3a0e6;
+  --done:#3ed9b8; --done-bg:#0f3a38; --late:#f08fbb; --late-bg:#42193a;
+  --soon:#F8E430; --soon-bg:#3a3618; --idle-bg:#262750; --focus:#c3a0e6; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14.5px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100%}
+aside{background:var(--side);color:var(--side-ink);padding:18px 12px;display:flex;flex-direction:column;gap:4px;border-right:3px solid var(--yellow);app-region:drag}
+aside *{app-region:no-drag}
+.brand{padding:22px 10px 14px}
+.brand small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow);font-weight:600}
+.brand b{font-size:19px;line-height:1.15;display:block}
+.nav-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--side-muted);padding:14px 10px 4px}
+.nav{background:none;border:0;color:var(--side-ink);text-align:left;padding:7px 10px;border-radius:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.nav:hover{background:var(--side-hover)}
+.nav[aria-current="page"]{background:var(--side-hover);box-shadow:inset 3px 0 0 var(--yellow)}
+.nav .cnt{font-size:11px;font-weight:700;background:#A84375;color:#fff;border-radius:999px;padding:0 7px;font-variant-numeric:tabular-nums}
+.nav .cnt.zero{background:transparent;color:var(--side-muted)}
+.side-foot{margin-top:auto;padding:10px;font-size:12px;color:var(--side-muted);display:flex;flex-direction:column;gap:8px}
+.side-foot a{color:var(--side-ink)}
+.side-foot button{background:var(--yellow);color:#161738;border:0;border-radius:6px;padding:7px 10px;font-weight:700}
+.main{padding-block:24px 56px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;gap:18px;max-width:1200px}
+@media (max-width:820px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:3px solid var(--yellow);padding:10px max(16px,env(safe-area-inset-left,0px));gap:6px;align-items:center}
+  .brand{padding:0 8px 0 0;flex:0 0 auto}.brand b{font-size:15px}.brand small{display:none}
+  .nav-h,.side-foot{display:none}
+  .nav{flex:0 0 auto;white-space:nowrap}
+  .main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+
+h1{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.1;text-wrap:balance}
+h2{margin:0;font-size:18px}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.muted{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.notice{border:1px solid var(--line);border-left:4px solid var(--yellow);background:var(--surface);border-radius:6px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--yellow);color:#161738;border:0;border-radius:6px;padding:7px 14px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.small{padding:3px 10px;font-size:12.5px}
+a.btn{text-decoration:none;display:inline-block}
+.btn:disabled{opacity:.5;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:8px}
+button.card:hover{border-color:var(--purple)}
+.card h3{margin:0;font-size:16px;line-height:1.2}
+.kpis{display:flex;gap:16px;flex-wrap:wrap}
+.kpi b{display:block;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.bar{height:5px;background:var(--idle-bg);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--done)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--idle-bg);color:var(--muted);white-space:nowrap}
+.pill.done{background:var(--done-bg);color:var(--done)}
+.pill.late{background:var(--late-bg);color:var(--late)}
+.pill.soon{background:var(--soon-bg);color:var(--soon)}
+.pill.prog{background:var(--soon-bg);color:var(--soon)}
+.big{font-size:38px;font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+
+.flow-scroll{overflow-x:auto;padding-bottom:4px}
+.flow{display:flex;align-items:stretch;min-width:max-content}
+.col{display:flex;flex-direction:column;justify-content:center;gap:8px;width:142px}
+.when{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;font-weight:600}
+.arrow{width:26px;align-self:center;height:2px;background:var(--line);margin-top:16px;position:relative}
+.arrow::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--line);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.node{border:2px solid var(--line);border-radius:8px;padding:8px 9px;display:flex;flex-direction:column;gap:3px;min-height:92px;background:var(--surface)}
+.node .t{font-weight:600;font-size:13px;line-height:1.25}
+.node .d{font-size:11.5px;color:var(--muted);margin-top:auto;font-variant-numeric:tabular-nums}
+.node .who{font-size:11.5px;color:var(--purple);font-weight:600}
+.node.done{background:var(--done-bg);border-color:var(--done)}
+.node.prog{background:var(--soon-bg);border-color:var(--yellow-dark)}
+.node.late{background:var(--late-bg);border-color:var(--late)}
+.node.final{background:var(--side);border-color:var(--side);color:#fff}
+.node.final .d,.node.final .who{color:#c8c8d6}
+
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:6px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td .sub{display:block;font-size:12px;color:var(--muted)}
+tr.dim td{color:var(--muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.cell-ok{color:var(--done);font-weight:700}
+.cell-miss{color:var(--late);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dot{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%;background:#FF3B30}
+.news{position:relative;background:none;border:0;padding:4px 9px 4px 0;font:inherit;font-weight:700;color:inherit;cursor:pointer;white-space:nowrap}
+.news:hover{text-decoration:underline}.news .dot{position:absolute;top:-3px;right:-1px}
+.nav .dot{margin-left:6px;vertical-align:8px;width:9px;height:9px}
+.news-tag{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;margin-top:4px}
+.news-tag .dot{transition:opacity .4s}.news-tag.seen{color:var(--muted)}.news-tag.seen .dot{opacity:0;width:0;margin-right:-7px}
+[data-item]{scroll-margin-top:90px}
+.cell-wait{color:var(--muted)}
+.factors{display:flex;flex-wrap:wrap;gap:6px}
+.factor{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--muted)}
+.factor.on{border-color:var(--purple);color:var(--purple);font-weight:700}
+
+form.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px;align-items:end}
+label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.sheet-bg{position:fixed;inset:0;background:rgba(8,10,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.sheet{background:var(--surface);color:var(--ink);border-radius:12px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.mail{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13.5px;white-space:pre-wrap;background:var(--bg)}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--side);color:#fff;border-left:4px solid var(--yellow);padding:10px 14px;border-radius:8px;z-index:30;max-width:360px}
+@media (prefers-reduced-motion:no-preference){.card,.nav{transition:background .12s,border-color .12s}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 13px;font-weight:600;font-size:13px}
+.seg button:hover{border-color:var(--purple)}
+.seg button[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#161738}
+.seg .sep{width:1px;background:var(--line);margin:0 4px}
+table.edit td{padding:4px 5px}
+table.edit td:first-child{padding-left:0}
+table.edit input,table.edit select{width:100%;padding:5px 7px;font-size:13px}
+td.nr{width:28px;color:var(--muted);font-weight:700;text-align:center}
+td.ro{white-space:nowrap;font-variant-numeric:tabular-nums}
+input[readonly]{background:var(--bg);color:var(--muted)}
+.saving{border-color:var(--yellow-dark)!important}
+.saved{border-color:var(--done)!important}
+.save-state{font-size:12.5px;color:var(--muted)}
+.save-state.busy{color:var(--accent);font-weight:600}
+.hint{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.link{background:none;border:0;padding:0;color:var(--ink);font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.link:hover{text-decoration-color:var(--yellow)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px;align-items:start}
+.fgrid .wide{grid-column:1/-1}
+.fgrid input,.fgrid select,.fgrid textarea{width:100%}
+textarea{resize:vertical}
+label.inline{flex-direction:row;align-items:center;gap:6px}
+.picklist{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:44vh;min-height:80px}
+.pick{flex-direction:row;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:400}
+.pick .sub{display:block;font-size:12px;color:var(--muted)}
+a{color:var(--purple)}
+.main textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+main p,.panel>p:last-child{margin-bottom:0}
+h1,h2{font-weight:600}
+.brand{padding:24px 10px 16px}
+.brand img{width:124px;height:124px;display:block}
+.node.final{border-color:var(--yellow)}
+.hero{position:relative;overflow:hidden;border-radius:10px;padding:24px 26px 32px;color:#fff;background:#161738 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMjYwIiB3aWR0aD0iNjQwIiBoZWlnaHQ9IjI2MCI+PGcgZmlsbD0iIzM0MzU1YSI+PGNpcmNsZSBjeD0iNDAwIiBjeT0iMTUwIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0MjIiIGN5PSIxNTAiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQ0NCIgY3k9IjE1MCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDY2IiBjeT0iMTUwIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0ODgiIGN5PSIxNTAiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjUxMCIgY3k9IjE1MCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTMyIiBjeT0iMTUwIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1NTQiIGN5PSIxNTAiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjU3NiIgY3k9IjE1MCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTk4IiBjeT0iMTUwIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0MDAiIGN5PSIxNzIiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQyMiIgY3k9IjE3MiIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDQ0IiBjeT0iMTcyIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0NjYiIGN5PSIxNzIiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQ4OCIgY3k9IjE3MiIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTEwIiBjeT0iMTcyIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1MzIiIGN5PSIxNzIiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjU1NCIgY3k9IjE3MiIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTc2IiBjeT0iMTcyIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1OTgiIGN5PSIxNzIiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQwMCIgY3k9IjE5NCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDIyIiBjeT0iMTk0IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0NDQiIGN5PSIxOTQiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQ2NiIgY3k9IjE5NCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDg4IiBjeT0iMTk0IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1MTAiIGN5PSIxOTQiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjUzMiIgY3k9IjE5NCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTU0IiBjeT0iMTk0IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1NzYiIGN5PSIxOTQiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjU5OCIgY3k9IjE5NCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDAwIiBjeT0iMjE2IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0MjIiIGN5PSIyMTYiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQ0NCIgY3k9IjIxNiIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDY2IiBjeT0iMjE2IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0ODgiIGN5PSIyMTYiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjUxMCIgY3k9IjIxNiIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTMyIiBjeT0iMjE2IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1NTQiIGN5PSIyMTYiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjU3NiIgY3k9IjIxNiIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTk4IiBjeT0iMjE2IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzgiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQyMiIgY3k9IjIzOCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDQ0IiBjeT0iMjM4IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0NjYiIGN5PSIyMzgiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQ4OCIgY3k9IjIzOCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTEwIiBjeT0iMjM4IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1MzIiIGN5PSIyMzgiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjU1NCIgY3k9IjIzOCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTc2IiBjeT0iMjM4IiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1OTgiIGN5PSIyMzgiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQwMCIgY3k9IjI2MCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDIyIiBjeT0iMjYwIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI0NDQiIGN5PSIyNjAiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjQ2NiIgY3k9IjI2MCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDg4IiBjeT0iMjYwIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1MTAiIGN5PSIyNjAiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjUzMiIgY3k9IjI2MCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNTU0IiBjeT0iMjYwIiByPSIzLjQiLz48Y2lyY2xlIGN4PSI1NzYiIGN5PSIyNjAiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjU5OCIgY3k9IjI2MCIgcj0iMy40Ii8+PC9nPjxjaXJjbGUgY3g9IjY0MCIgY3k9IjEwIiByPSIxMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzA5QzI5QyIgc3Ryb2tlLXdpZHRoPSI3Ii8+PGltYWdlIGhyZWY9ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBUEFBQUFCbENBTUFBQUJFSUo1UUFBQUFQMUJNVkVVSndwd0p3cHdKd3B3Sndwd0p3cHdKd3B3Sndwd0p3cHdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFCK3RwYlRBQUFBRUhSU1RsTUEvdEF1c0U5dmpnQUFBQUFBQUFBQTZVUmViZ0FBQkxGSlJFRlVlTnJsWE9tNnF6QUlWTmIzZitOcnQxT2pTY3hDTEhyejc5U2VmbzRNRXlEZ05OMXVJU0tMcUJMQnNoVHZpSkI1Z1NpdnYzamVMTUk3bVBCcnd6OWc4TDQ2N3haZjBvWWZoSE5xdlFGUGtVdHlGWUFwbHNaWEd2Q00xeUJwaHFVWlZKQ3gvbzloc3VSSm1qVmEwbFhKbzRtUkZTcFlXdlRkajZkcTdKcitGRzBaMkFPV0prRko3QnBkQWUwQlMxT2dYQUhtR3JSZmxsWUJaaitBcFJKdTNpMVRVb3hlZkZqbStxVlYvK3BxSTI2Qm0yZHBqY1NCZDkrMWpqek9OckRPOHhtQWs1ck8xekJ2ZGFpVmtEamdpNWpYSnZLQXMxTWxtazhEL0NkeEFFUkxyaVdNcDZzelFoZmVpbEJyQWVrZzdlVzVjMlVqajZjaEZ6dit3SkNqOEg3Y1VnT002Z2xqZjdBUmMwdDhPYVR6Y2x3SDNpOVpMMVI1NDFhTUZ5MnJsdUVGMGd0akRQYWpBckRLMDMzV01kcDduWUZJdmh3SlBOMXlvZEQvQlBjdFhuUzVnNC8rUW1WZ1hsZSsremhabGRkbWlHTWdxeXVQZzJHeHdLY0k0TWg3a1FvaW9RNzQ1QXl2TmdTQ3lTRHBjU1MvQzRQRkU5NitQRDN3eTlVeDJaS1NyMUhMWGZCUzduREJaWWNGZHFXc2NKQVFPb1RjVjNjNjVvbTNTRU10eW16WmZKQ21DeWZxS2NHU1F0cmZoZEN5M2JiQUsySzJLS01HdjBMdkxUZzQ3UGZEYXJKUTZKWE9CNG45NmxoSnJsS2FLREl3SlhNaDlkWWN4aFllekJuaWlqTlNxNFZFUXc2VCtPcnhCSU05bVBOU3JLNU1EQWFNcHIwSmd3SUNlUEppaTZ4aGE4RlhhdjA5aVdaUFFxM1BSZXNGeVpVL2NjZWtUSUhIQ0xNaHlRcDlGUFl4MS9ham0xUWxJWlRzeUQ2TlR2dTArMlNBWS90YytFejRWb0NqL1NmaGgvS3I4NDlseVRtQXc2WVVPUi9yS29IUm13Tm1wVUZaZVFpWW5GQmF4OVVoUWtXU3pDd1JuMEZpem1SRllwbFIvM3hiV2laSENBNGFVaTNKQS91RWswNExQQllsaHBLR1ZMRk1xWG1MV0U4SkxRTWxQdXJQVkV2Vit1SjUzQUVRRDA4ZWNLL0VxUWpJTkVXbEEwMGFVdVRoRlltanRCMDR6c041UkdSZEFOaVJ1SHhRUW0yckNKRGRFTkZPaVp2bkJ0aTRFaGhwNEZCRE5oVU9QazNqcDFzbzlRaFhmUVY0V2cwZGs5L3VOckRzSzBYRThZWmE2WW1KcGFvL045bFZUdjFkWnhvNVlnWjVucldFWFdtNnJaTlVoUk4xQTF1cGVUYXdHQkxGc29JK2ZWa3BEVW9NVlNWSGlxc1dkU1Jlc1A4VkxzTExCZXlPaFJOVlJlWG80MmtkNTltMVQwcEI0NFJ1WTVCazR6QW13Z2x1VWExdmQ0MEsyaldMNHFHSWN1UWJTN00wVm96SjE2blcrdkZRYzFkMjhuNE9odTQwbVpURHE4L3YrWUlIZ0JJZDRpcVpGaEtjck5GdXhHL2JPeHYwZ1d2M1FUVFdOMUxaZFQwbjVIN2xoUlIydmF2Qk1WWVpYckhzT0kwaXh2MmJTTkMyV1FqTFZBczZXSHhBNU1xWURXbmdUTjZIVUgxalRreXQvWWNqaHRUeXFyVVlsc2U2YlYyNXFOZTg2ZWdwdXNFTmNkdUswUTN1aDV0U0xlb2ZmV0p0NndsSWpTRTFQcjJDNktsUG52cHNRVHh1b0RaV211dG5jYVBidnFOeUhEZ2l2cFVJSnBNK2M5VFcreUkrWVlyWXZLamRHaE9VcFZ4b0lWcTJBLzVObmxZeEx0bW4weWJ5MU4yOFJIeUtISnJJVTcrZnRWUVA2b2xOSStlTExiWmN3NEJtQklzYnZaaDRkQkEzaXNVdE5XNFFORDNKTmM4QmJMdE03VnpxK1VaTDJKWjd6bjZIQlF5a2N1YUZwZnk3bHp6QVVDcDdYRHFheXU1V3BNd0tONS9ZRHlPaVc3NXdQTFZ0QU4yU3l2OEFSMlV1QVh6dVRZNEFBQUFBU1VWT1JLNUNZSUk9IiB4PSI0MCIgeT0iMjQiIHdpZHRoPSIxMzIiIGhlaWdodD0iNTYiIHRyYW5zZm9ybT0icm90YXRlKC0xOCAxMDYuMCA1MikiLz48aW1hZ2UgaHJlZj0iZGF0YTppbWFnZS9wbmc7YmFzZTY0LGlWQk9SdzBLR2dvQUFBQU5TVWhFVWdBQUFPOEFBQUNoQ0FNQUFBQVkvQmlYQUFBQVAxQk1WRVg0NURENDVERDQ1REQ0NURENDVERDQ1REQ0NURENDVEQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUJMZDdyQUFBQUFFSFJTVGxNQS9kRXVUN0J2andBQUFBQUFBQUFBWG04ajdRQUFCL3hKUkVGVWVOcmxYZHVXcENBTTFCQ1MvLy9qN2QzWjZWYklEVytnN2R1ZXcvUmFGb1JLSmVnMFBmVENqTk0zWFR6UFFGK0VGK2EvMTljZ1R2UFBCZmcxMC9uL2xiOW9PdjlRbkw1bk92OWNYekNuRThGM0FaNm1KV0w4c3FEMUpZRFRoK0s3QksyMDcwYnpPMHJmWmczbWRBaGd1ay9FT1liaDBXYzB2aGNmSHlJOThrM1E3cjdURzhSb3pFdDl0Qk12amg2eTBncnRmbUx5MEN1NFJMdHorUzdVOUlnck9IR0J0aVdEUldMQ3BBdXRHNkNsOW5sUk8xZHAwSWhWb20wUkNXd0Z1RHppaEtaNXg4SmRMM3FRZnhxR1JwdDJ6QXlRSjNRYU1WbmR3QVhPenR5QW9SWXdWbWdiQmI3dzkrSjA1MkhSTnUwZTZENHVHaVpnWVNrdm9KMWdGdkJtNlluazRjVFVTMTVBTThIWm5SNDRSSUNXMEM0aU5lOVl2Z1hlTkFCZVZVdzFFM3dMdkxwMHhGYUNiekNmVGVrSWpSN004UEhLa1k2dEJLZXg5Nk5LVEZYU01XcXk4UTMwUm9WV01GeFR5TXJodDBCRVQ1MTEwNU1ZUUJzam1KYlBnODNWMnkxZnFNUlVrWnZUYjdIV0pmaDNsaVFSY1BWWGxEdUVaOHkyVi9Pdm1sQVNqUFlzeVZJSVpMRkNtcTlkdmltQTlrTllNdkpDbEd1N0RCc1M1MTQrSEpabEFOWUlMaVBBQWwxQ3hIUUhIdzdyMnJSQ2NEMUxVbytjRGpKdDkrSFc2eG9NZ3IwMWNlVVdvejVvUjB4VkdMQ28rNENPbG5ybTYzQUlXb0Zna2xWVUQ3U3IyNlZtNlpna3BhOFNUSnY5cmFPdWJEdE9ucGhpMmJpcThBa0VkM0hld0F5VmdnL0g1a3l2cUNzZkpIWkZXOUJqYkRIU1pxbWpGUWhlNTBHOUJJV3huRktXa2VTNlU4Z2lHQVNDY3hxZ1NaRkRhQVUxTVp2ZWN6V0JjMDRETkdWR2dxNjIyUVFKSGtFbWdoUjBrNE1FcGNVUUo3am5oZkV0cHBsZ0hwUGdBaTNOL2hVa09CVUVqMUNyVHVnVU5VT2JqVTN3c1AxeE1iU1NtakFKVG1NZVJNQW8yakRCZVdDQ0ZiVHdhZzk2WGNSZ2J6WXhnbUhNN2o5eFYxNFBNY3JVRnNFWDVmYkVqQzArbk93ckw0Znh3QVNUYlY1bzBwSE16TCtOWUw2T1lMTDNlMVZNb2QxbUVTUllkWFk2TlNIejNBSjN5WEFLRWF3Nk8xY0VYWFNkS2Q5cVlWVk45Q2VZN0E0dTh0ZmQ2NUV4dks1Rm9BWXRGalU2TzJjZndWT0tIMlpjWGNTeVhDM2hIQ05ZYzNaT05tdTA0b2RKTDByV1ZoNlZZSWc3VXhDd01FQ3JaT2Q1azdOekhsNFA3VXRZZ0lRc3krcWprZUJacys3T21zL1UwaUcySUM0cFdpdnRkWFpPalZjY0srRkNmWU9zMWZEem9NNE91ejdjSjRwaHZYeEJxK0NsSTUwZEpEeXVacHZpSlZ4UThFcjFTdDVKY0M1aUNYWTRTb0VpWHFXQ2Q1Q3o4NDZjcWNOUkNpang1dXFSZ0NxSHQxaDNpNHlhTHUrSEUzSWZFa0lkSGtid0tuTHk1V2lYTjVQMUxEbFM2QXdsL254YUpkZ3Y0VmE2d2NpU1VaSERGTnVEODk2RERudlJVc1JtNHJaS3R1RU1wWlprKzRUdXY0ak54T0ZDNSt6N1lMenYyTTRSL1hDMnpVUlJPYXdRWER4aG5vOCtLeHRGdTV6cEtzRkNsdHhFc0pkMEgxYm9iK21ITXdodXFtUjdhSU9keENlZ0RYZUlVWU1jVGkxUCtOQzJCbmVSVU5oSGJDbDA1bkRINGFGb0k2ZHdZZDVPTUVjU2YycUtKYWVMS2RRd3VQdnE0dWQwZ3ZrcXRLNllFbUd3MUtJa1BwbjF6eWtFdDZTaEowdEhDY2I2OWl5Q3l6V0hVbnozV24zb1N1bFlSOWNxYnFqN3FoQmhha2ZUYTM2NVhreXRvbXMyOHNMMWt4SGZibHAxRXFmajNsOHdOUjA0MUlYTlFoN0liMmdGWWQ4cGY0NUtRSGp3MnhyQ3J6M3poYzF2Y0trZWlTNmNxcCtETWdyQXhxVDdrRW9SbWJ0dDFoWi9yRVBzUnpsVS8vRlYwckVXUWVUdHRra0xkWlBmSWZhcmt5cThjQm5hOWRwbGYzVm5MVXQyTzhUZVFSSHFCMG5ScFB1UUpraFoyTEFvNVhXdFozZUlMVVptWWVKY2RlQW1HMTI5Z3BTM3RKNUY4RW81b0xDOTBqWEhpNUo1bEtKa3pGRS9Lc0hya1NBR3dqT2xZMzNRVzk3cTF3U1hjWVBESFdJUTZIR0gwOFJVZmMra2JmVUx4aXhCNkRrN1NTZ2dPblV5T3ZNRUVXaGIvVnZLaTNzQ3hUdkVjcjBrSXlXRnMwNU1vYmI1aVFHRFZJTktQOXo1T2xQNTk0RlFwQlAreEFNM2VYMWZHSGdORllIcVg3ekpZNWNvN0lIMk04L0lzMnJXRTBBY3ZveW4zanBNSVgvOXhLNHlqN0ZpdWd2RFNZN2QxQUwzOU9ORnlYYWNWSnV3R3M1cTdLYndaTDdpOUxKbDlGdGlhajI4WG5Oa2tNYmQwRnFWSERiend1VndjUmFDRW9LVUh1TExUaS9EQnNaV3cwdHRKZzRIeHZTNmtITmZ0SXJqNURMMkdWNHAwV0RSdnR0WjdkcHhVaGh6RS8vLzJpeldyZC90ckRadVpDeHJwaE0zRVh6OVNVall4aGlvQm5ZRHdUM09hdXVPRStxTVdmWEtNTUdkVGk4cmpwUEZtRjJ2REo2MzZYNHlQV3NZQ3F1R2d0NjQxY3pkODROcWRTOVJhU1V0TTNuMjFiRGJ6TjMzUTFzVndhUmJOWndDTFFGb0U5ejlzMkxaZlg5Q2tyN2Y4djZYdHNXa3ptTEtKUmc4TDI2OWJxWGhsM1dJSGRLazRsazFSWlNxaGw5V3dqMm9pZ1RCZXVSL01RVWhYM2NlNmJVU29WNGl0VWE2SEE1NDRDdm9leEpzaUtuUDhNdTYvdzVPL01rNWNhVjBobDFad2oyMkRseW9RWEoyMisxdlRSMlJZSFlyNU56YU56Mk45dEhORDhHRll5ZGJOZE5WL1hCblczZFVsaitseEo5dml0WTdrOGlpelg1Wjk5OGx6azdGUFZtdnZocFhUTFU2T3lTYXRoNWFua2EvWkdlSFFMSnFNdDVGT3JZUlhPeWx3VmRmY2JyWGg1SFZGeWZ5WGVWRnpMcFRFLzlIb0JVSTlxTFFpVWNwaG5CMjZMN3lZb096d3c5RGF6czdmTnluSUFjbW1JSnZUYVZwdXZkbnpWY0UzMTA2dGprNzkvSGhqckR1SGlFZEc1eWRSMGpIRm1mbklXS3FPZkYvSmxydGJWTjM4ZUdPSWZnUllpcmVzL05rdEZYaWZ6TWZiaS9CVHhKVGZsNUlYNERXYURYaDZaa1hEdE1QMXc5d2ZpNWFRVTA5RzIyWkNUMGY3YytIS1ArUm5CK3lidjhBdEYwL0JLb3FiUTRBQUFBQVNVVk9SSzVDWUlJPSIgeD0iMjE2IiB5PSIxMjAiIHdpZHRoPSIxNTAiIGhlaWdodD0iMTAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtNCAyOTEuMCAxNzEpIi8+PGltYWdlIGhyZWY9ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBT1FBQUFEd0NBTUFBQUFuempneUFBQUFQMUJNVkVXY2FNNmNhTTZjYU02Y2FNNmNhTTZjYU02Y2FNNmNhTTRBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFDZ2R2NExBQUFBRUhSU1RsTUEvaTdRVHE5dWp3QUFBQUFBQUFBQTJZdmp1Z0FBQnJkSlJFRlVlTnJ0bmRtQzJ5b01oa0ZvZWY4Mzdrem5uRTdzR013aWpDRG90aDBTV1IrTGZoSFp1VXhESVFyZUJ4Skd0NlF4K1lQUmNuNkMrQXVUdGFMb0k4Ykx1SWpCUnkzQUdqNktUOW9Ld1lUZ2IwelduWTNyZVBrZXh2QnRTM2w1RGlQeGY4c01jRmhrWHNKNTk0ZjR2MXBiWXdIbHl4QUt3eGd3dGJNRVd3VCsrMmFCUzhKNE9lM0k1TFE4UmlmaDVtMFkzN3kwQSt4NVhTUjMrK1hUWVNLRHdJTFA4Ukx6d25oNmJHSjNiNmZiTUZMNlhQdjdIOUVzc0c5YjNQazBqdGtuVzhQQW5sWU1LUW1qS1dEeEpWNmNPcE9kajNGYzl0aHdjSzRFc1NubmZYVEZJU2hOeFFhbnZDRU9MRWFDek9YelhBYW52QklGVmk3alNGQXp6M0d3Y2dFM2V3VFU1eFZqZ1gxZEs2UEFodmZOaFFvUGFhRmtPZTZhOGtwa2dRbHZ6ME1hTmlZY0xFQkZnQTNuNkdMVFNXcXdBUFZ5SkhtYms2RlJaQndDTEtjVkp6eXRNZGlhTThIeldraE1SOFJZSmtqTmVTRS9uVnBHZGNRcllNTWhEdlhiT1QwS0xGQmNJcVYzWVBud1ZGU08vanhZRHNiejRoc09VV0NkRDRaeFlUeUZLdngrSDUzMS95a3RCRzgxL1JPd2ZDQ3RjVFk5QXl4bFZDNE93UElSTkZaN3hEQXVqQ2NrLzYrSWk5Wlhhd0FXZjR4L0RDcnJpSWtWbnRTZWZ5MndHTi9yY3N2QmQyVlRVanQzMWdLYlZ3NFVYMkQ5bkt3RUZsSkxSMFVZcjRCVmROTFZKV3pKdzFsRkdDOGVreWl1aVhYQThsMGtJSlQ2eUxHUFFOVTBOclJ0ZmxoWTFiK1JxRkJWYlF0S3dQcXkvZjlPb2dMVjQxaGRlUVN6c29rOHU4NzdnNnBDMHdGWWFRempZUXh5Um9FTmpXRTg3Rk1xb1lTQndFckdzdy9hUW1IYi9UWXVCRFpaTUdadkFkZ0xKcUVJV01tZEVGYUJoYll3OWxDSCtYbGc1WGwxdUc2OGVtQUREaWhuUEF3c2pTbG5kQUNXY3pPT0ZZR2xjZXB3M1hpUVNpMmgvWUs0dGpwY04xNHBzS1VGWSsxeUJ1a0RTODMzL09jRGxtQjhPYU51UEU1dDlOeCtMYndmc0VFZjJPb2YzbWlYTS9TQmRlMWFEYzRDYk5QdnA3VHJiNlN2aFZDNzVEWURzQUdkcmZvYjZnTUxvd0I3Rk5oaDVRemw4U0NqVURVcnNKQUg3REIxV0dNOHViNVAxUVZZN2J2SW1lTjlWeUJEcHRvOHFwelJPcDRrYjZ6cVgvYnFCMngwV3Y0ckpJOEFWbHNMaVhncGR6ZFdPd0NidWxJSS9OMGVnMGlFb1VhRzQ1dHJuWThEKzNhQXF1Mk9JYW0va1d3aG9BZXdrdFVkQTRxVHhGYzMzd2JsM05SU0JkaFRHT09YRTNQY1BCOWh2bHZCZk4zQWtwQ3NML1lHbHFuZ2ppbHIzWXFURXZIT1BkdzVnbFM4dkVpRk93TmIyRGtDcXc3ZHQ0ZlQzc0RtWHhYTzlaSXFDbE1QQWN0MUY3MEtoNUo4OFE0SGhURjNzc1JHUzhqRTRQTXVpajRReHV4UHY5cHMwMGNLNlUwck5kMi9qTFpOZTIycFFWeW9OcnNoTjc1ckhqSjhIUVNFR2FGWUM2R1JZZXk0aDNHM1pRZER1WSs5ZnNQVXEyT00rQ3JqM3YwUmVIQVlId0YyZUJnNy9vWXBhTThIQ0w3QitnSUxvemFPQjRFTlJuenNCU3dwWXRMc1k3ZjJHS1EyTW5nRjY1VFdRcmUyUklhQUhYaVNtNjYvSkhvbHM5ejNWY3RIeThDeW1wT0dnZldLaHVzSDBpNndRZE5KbzhDQzF6VmNudGFoTGQ3Nkh3VDh1STVaajA5Sm84QjZmVnQrM1RFSkxIWncwaHl3WFp6MEgrRWtmWUtUeHRyZGQzTFNWbW9Kblp5a1QzRFNGckRCZndDdzVEOEFXUFlmQUd5M1NXa0syRzZUMHBJVzBvOVhROEIyNU5VUXNPSS9BTmllb1pSUG1KV0czNEN6Z2QzQW10WkNOckFiMkttQXBZNWVibUEzc0J0WWE4RFNCbllENnlZb1Z0b0RGamV3eTZTV0c5aGx4THNON0FaMkttQmxpM2VyYUNFYjJBM3NGdS9NYVNFYjJBM3NCbllEdTRIZDR0MEdkZ083MWVaZEh0bmxrUTNzQm5acklSdllyVFp2WUhkNVpBTzcxZWFkV201Z043QWIyQ1N3SWF5dk5wUGFEbW9YV05SYmtLeUtkNlM2SUxGSkxZU1ZqM3dXZ1NYdEhWUXNBb3ZhT3loWUJGWjdCelgwTSs5K3dBYjNDY0NDK3dCZzJXU0hDZElWWnkxMW1ManN3QzZydFdQaWdyZTR6OXZDcHhld1Z2c1VzV2I1eTFhUHRFN0FvdFgrazBFUldEVGJtMUVSV01NdC9VQ3RtbUN1MFdZUFlNRndNMUhSQXRaWmJoQ3ZCS3pGbnRTaURTelpicCt1QXl3N3R6NndObDlza1BzQzRvbHBqYnc0SEplaU5mYmljRnFvZmJvMnNHeldTVVZnN2Zxb0o5NmhZU2RmSFdvQmxweHBVMUdiamIvSFNRZFlNTzZraHRxTXpyeUZlL0dPa3JHZHdNZHI4ZTd3bmtkTXhuWUdIeVBBL3NaT0lMVVlCWEJ6R0YxdkJkK3ZLeFpNTDBiaVpyRzhGOVNHN0xmRG13ZTI0RzNvRTRYeG5IcEE3Z1hvcWNKNGpoTGsrVWh1T3VPN1BlSDhDbWgwRTlwcm5BanVMdWFSbTlNT2taS0RteUR6Wk1oRlArb0tnbjhkQmVDeklFTGdwalhNdkEvTGJtYkxTaU5uRG1OdWxZRGQ5QVkzZW1RQXQ0THg0bUdNYkJmcnpNWjdOMlVsRjMvV1dUcnVIY1J1U1FNV29oQ0loTWZGOEEvRCtGSHp1TmVsU1FBQUFBQkpSVTVFcmtKZ2dnPT0iIHg9IjM5NiIgeT0iMTQiIHdpZHRoPSIxMTIiIGhlaWdodD0iMTE4IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDQ1Mi4wIDczKSIvPjxpbWFnZSBocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQVBBQUFBRGxDQU1BQUFCYWtJcUlBQUFBUDFCTVZFWE1UWXZNVFl2TVRZdk1UWXZNVFl2TVRZdk1UWXZNVFlzQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ25PRDRyQUFBQUVIUlNUbE1BL3M4dnIzQlBqd0FBQUFBQUFBQUFtY3pWdFFBQUM3UkpSRUZVZU5ybFhkdVcyem9JdGJuKy94K2Z1RE9kZWhJakFVSjJuS1BIcm1sc0ROcGN0QVhMMGxnb3JFcmJVaFpjUG51eDB2cTA0S1BsMXRWYUQ3ay9VbXlrdGJVK1VkMENhM2NCZlpUWTdCRDV3OVF0dFBvWGZJVFl5QkdadjlXTjk1WWJSV0VOTHJpOXVwSGpVdDlmM1E5ZFUwYnNlNnY3RVhGbXBQNVc5MzN4T3luMXZYMVlibVBmWGQzSmpYMXpkWTlJWFI2aElwN2xHZElidTByZHUrKyt1UVk4YTJQVHVxNm5xL3ZvYTRQaUxVdzhxTzZtb3dTNWdjZCtVamVhZS9WUmhPby80VXlSdjB4TkI2WGVOdVNqc0tiOGQyMmxOZ2o4cU43S1kxY3N3TXQ4MTFVaXk3TGNMUlMvcmNSWFNZMjNEc1V6NnlPQzBzaWlUOGl4alpEbDJEM0xzbnhHWmVHWHkwVzc1QXFmbG1PLytOdm40eE5abGc4cm5yMmVKYnp0TGk2UitzRHp5RHNDZFZWUi9EQmtsbnZZOU5OTCs0UStGb2V1elNMeVdBWkpnZVUrbXpncU14Ly92OXNLdk1uY3RHMzRQSUU3SjdpSEtzYWJDN3lwT1pRUjhUMUJ5OGxOa0thQ3JWMmVpWUsveWt4ZmF5TjJ6VDVRc0Jnb3p6cEVxTTJKc1ZVMm5NdHdNall6c0IxYXdobHNpRWVoRlUvVzhsY2wvMUhFcGNMcVpZejZRWHdkdGFyQ29qbFJmSndrTTYvVHk5T1NMcldTbk11U0xDbHE4ZGlKRVovUGtoeEpsVkRYdGJBR2MrNVc1a3ZFL1dQWmVJVmQ2MVhpVGhJWm9WaS9oZUpPQ21xNThqQ04xL0xGSjlvMVQ0TEI2NDh3ajN4STNEUHdPbW5wZks4TUt0Vm84R1pLL2l2d1JoaElaUzRjWXlWc0swSkhLTi9KTUJnMlU1WUpqMDVxUjNYUlphemszamZuVHU3bnlDQnJ6UnFITWwvcGFWWktxdWlWS1lXTTRHRjcrMGJnVC9Tc2pjd0RQNm1sV1U4enFhenpUNVMzR3FvT2hWdmhDMTBQMGpBaDhtL2tIMVFMMGxBbjc3RzRYM1hhbnpMdFZxVU5haGxLUVpxcTVEM2lhVnIwdXExSUc4alY0VXFRQmkrY2R2M3NnWi9taVZhdE9aQW1ueldqcjc0Rnp6SmJkazExSUkwVjhuSytlUGxjcnVSWjNna3lnYVY2SXNCbzhmTEpjUnN4SzE4QjB1d3dOeDR2Y2RDTUtETUQwdGgvV1lHS29qUlBvTHh5WW05MFAveEl2ZWZYdnBCNjU2UnhRNkhlWjllNnFvNlVRM1VjcExrajczaTlaNjlrckFhdU1FaGpSMTR1cnM5aTdUYU9aLy9RZmo2VkU3V3hkQnRMZEZ0b1U5NjY4dVhPckxIU3FLUFpQemJsbFRrWExxVFFxS01nM1NUTmw4cTcvMkd1UStwZzlzOHQ0eXFXZHkreGxnVmN3Ukp0NjB1WHk3c1hpb3JJQ1VHUTFnWmNUcEIzTHpIVTVFMng3QjhiMklFV0E0dUdicUcwZm44K1NKTzlnYkdWNGlJWFNLd2xLZzZWYUxHeGdhR1RCYVREYTJnOEFpZUROTmxQcEc1cElyM0YxZjdlT2hlazBUWm9kcFJpWkRpdTFuRVZoN0ovTmEwTlhjRXVEMjlqR0ZaeENLUnRud0creUE5R3Q3RU1BM1drUk1zbVlxa3o4QnMzYWhqTklTTFpQMWhLUkhlaERmcDNYSStwNU9hallGNzJMNllTd2MxSkpWZGQrdUE0amN4ZmtHa2xXcksrdXZqemMzWWU4YU1wRjQ3QlZnU2tRd3FtS0QwQ09oNEJ6TzgrcTBUTGxvSjVMUkFZdWdZbDFrL0lwT3pmdkRrT2E0RkpZeGZnek9mUkpKQzIvQUZIaVBRYW9HK0lvVWtlc1drL1NJdjFHSWl3akNCeXo4QlM4WUJOQjdKLzYzS1BSQTZ1UTMvOG9rcnN2RXB0aWRiNnJCUzUvVU1oQ2hZNnZ6SE15UDdSTXNJUTQwWmlMRHZ2TTNFQ1NMUHh0VG5HSStQUVhUQXdESUhTOGJRLys3ZThJZ1M1Z2hEUnNPV0FKTzJZL01CdVdCZEdTYjg0WXRMV1U2RWVwTkVRaGNQM3JkaC9USVRtaDRIa0p2Wm4vMkxzVDNMd3doOExXMGh0VXFIWk5CbE5lbUkvU0xQeGhFejNHN2NYQmZOM0pJbGEvaEl0SGRzUURuTVlHa3gzdHVFY2s2amxCMmtqeXVOVWN6MzFCVWt0NEljY2FxVkJtdUtIL1llZlQ2Sk1UZ3M3cXJOL0s4aURYS3M1ZEZDcXFRa0dtb0xwUEVoekRMTmVnSVY3U0NPZHRJcFRBdXNvU09PYTdTVkFyMmlGOUVPb2JUQlNzWjByVjJYLzdIdXMzemNoSHh2Um8wN2JQbHMxUGpVWFovL3FNNnlCVzVNYVJQdVV3T25zSDVKblJUTGVhSU9qMFV1dVJFcytyTXgyak5DNGxVQkM0RUNKdGtwZ0dyNkphd2hNYzB1MGliakQzbXVjK21TVUVEaFFvb1VxZ1NGMUU3ZEk0TUE1V3BYQTQ2U0FFWUVEZ1hlTndLLzN0M1E5VWVBSWk3WkVZRnBHN1hsTTRBaEJxd0swZUtuZ1FBeWdkSVJGTys2V2pNeElUaFE0UXRBYUZwaXJldGx3UHZDSTVNNkRzWFNyWXdIa290TjRhQmxpMFJvQ1M5SVpZYmRRUFNGYkNsMTE0SEFONyt0UzhKOTd0QWZPaU5PUmx2RmtLV2JSU3JCS3U5UHBTN09TUDZFelpuM1RraTRBRExGb09YTVl2di9RMEwzWHQxYlh0R0pYSFVKVlMzVDBjTkNjYnhxb1dzWXF1cEc2TkxxMmhxUjhVNzR1SGJ6cVFINllWdWV2cEh3VHRpMnVydEdCK2g3Y3RLNm5PZzVsZkZQbmJLK3UwWUU0eitJYno5Wm1vWHByN09GUEhYZ3lTRWZPaDhYZmdnckRMZnk1ZmJaWGVZZld6UUFJM01DRmNQa1NPMnlYd2tZSFhvNEhSRGlXR2lRWVE1N2pnYU4zYUxWSGV2VlFPdzd0SC9wZVdQT1J0SnZFWnBIQmNFVER4N2JZdCtnRXhTUGVqY2I3OEJpTFZqTVVZMHhzNFhpakEzSXkweVJFL1EvVmZjU3dhSnJTallaWEg3ZVZsb2laaHN5aFIyU3U3VWFEM3UrTmd4WnRJaHhiSm84VEdoMjBpT2dPRlFkTFhkQlVjR2FvVzZZYmpYbm5vZThrS0hoKzJ1U3pZTWFpRTkxb0d2ZG5lbUpvOU1DWVdncldESGs0MVRMTXZEL0RtUlpSVVExejl6WlJlUzlhTmxVTWpWTWtUcEFnV25HM1ptNDhKSHZSbWxZbWh4MXB0MUhXRkQwOXRTSVA2YjVFTlVnZmZWd2RicitEenRNSTZyL0RoRjYwYUwvdld0Z09IUnVJaGJrcjR0bGV0R1IrZUNsVU1UVU1tbkw5YWJLOWFDWHdKa1Z6UkgvYmdTUjdBS1Q3ZmtDazVVUk9ZbTc5U2JJQlVib1g3Y0VYMXVTaG1FV0UwRmpuRXBuZE1CenNSMHJCVEpiREtsN2pDVFM5WWJnME1yeUI3ak9QQ1FHUFJaMEVJOTFEYktCaCtBRTQwYXpKTk0veVVycUYyTWhVQjJ5OWtzNmNXNkw1Sm5GRGZRTTEyTmFzU2w3SnR5SEdzWjV5emVoQlo5a3pEalI2bE1GeGQ4MUg4Mm55K2lGSUJ4dEQwbGtTU3pORHBza053OXRHVFV0NVo3dzkxd21HeGhPbUdvYjM4bFZhaW51MVVxY0NJaWROb2pFbG90cmhXdHlSVjArWTZ0QjVCU3FjcjBXOTNzMHd1V0c0NzdnWHE1VE0zVytIY3h1R2U0OFNzS1JudXZaUDFtVCtWQWNmQzFiRzU5UCs1aG5yVnlQUXA5dHFmT0s0c0E0VTYrQkkzaWRhOWU3RzNtNzhDYVdNRWFyR1lUU1p3akhEN295ay9TYTlVQzVxR0I4QTRqd2c4MDd6Y00xWjVyQ21vSEQwdTVmdDd4bWI3cDU2MXgxTWpMSWo4UDVqQlVIaG5DWlBWTkFiZWxjeksrdm5LVnY3UkpHOWNja3lVK0xqNlhBb3VwOW0rV2VtRmhXT3ZHdVJ2S2gyWUtKdnFOYlAvOXBXWlZUZ0NPR1haYmJFemhtQXZYTFRZLzl2aTJWc3ZHYmRYTXpXYzRCeE1DclliL3cyV3VGNmpyeTlJNGVlcjJsbU1oeklrTTRjNTZzRG8wdGI1U1lJeE5CVU9WNXpmUGl3UFp6V1BoTTQzaXZTZndQU2ZhTUltakNFM0ZYVjJjWWJZdVJNSUhSaDVqWE9lN0FQbUZtV1Njc2JNbS9qcGJjWFlleUJORVR3UjJaT1dLOFptUzZkTXdFT1JSQlU3VzNycDZaakc2UnhqL080aFdoTm81NHhrN2xZeVIyUTF0ZTIwbVJuQVZnNnlYWENUbjY5VWNjV0NCME42c0xpbzVSWjRYdnJSaDBhSUlTdVRGN3JaMjRIN05vbE1yZlBCTGc1S0pQbVZPbW1idVVPU0J2ZTJkcXFjQUZHQjdXTWJVYWc0WjB0d2E3Q0xQOWVoczZaUUVmeEU0NVNDaEJiSGZVY0kvdkhqdUluSEtYVXFKa0dRVnA5dWJOZUUzWkVaTzZBdE9GbXNHUHB1THpGT3BvT2p5a0pMTVZmRHRJSFF2UHZ3NkhGQjlLKzNCbmZBS1NOQWpsL1YybWhrLzNIdkxPOEJVaVBITnhpekR2emxZRmx5WHk2b0hkK0o1RE9sV2hyRlArR3F3aWsxL2NENldDSmRpM3h6bSs0T0JkZnlOdGsvMHZORU5FYTczeERrQjd6em04TTB2Qi9BMm1hNHAwL0I2VGxIYlAvbVNDTnR3VnBqcmtaUTJDOUQwZ2JHclpBMmhDWWJvTlpscitsVGlNQmVmdnN2OHZLT1A1WGRCWG5ieFJZL2xPT0hpa1l6TytEUjM5T2R4QllEOWlaYkJOWTRPQlQ4SHFmT0d0L0NLeXZ4NlJvZjU5L3gveTgzaWMzL0UyOWVUQzZIa3U5NCtXK0dCTzc0dzI5aDhBWVk1THR6ektlZWlRdU4xa2NhMG9FNFpFbzc0dGJMc29kSm9iZTNFSmlqZkhCN2lUdm9WVnpqQ3AwTDNsZlpTQ01EZmFXNVhacmY4VFl2K254aXlvRXZOeHliWGNESGt0OTJzTHZvem5RYWRyOUQvR2xjVFlUbFdrTUFBQUFBRWxGVGtTdVFtQ0MiIHg9IjUwOCIgeT0iMTMyIiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjEwNyIgdHJhbnNmb3JtPSJyb3RhdGUoMCA1NjQuMCAxODUpIi8+PGltYWdlIGhyZWY9ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBTkVBQUFEd0NBTUFBQUNwRkhGT0FBQUFQMUJNVkVYNDVERDQ1REQ0NURENDVERDQ1REQ0NURENDVERDQ1REFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFCTGQ3ckFBQUFBRUhSU1RsTUEvaTdRVDIrdWtBQUFBQUFBQUFBQTZFRUFwQUFBQlRoSlJFRlVlTnJ0bmV1V3FqQU1oU0czdnY4Ym45R2xaeFFLMUFwdGR5YjVQV3MwSk4xZlU5STRUWjhhYVRMaitXN01sbFJvZ2pXUzlIRGwzZGdVMFN2U3JEZi92VXFDNWMrK08wK25ZQ0pGYVM0MEUxLytnUGowa1Q5M244Yk9QWjByTEEyY2NEelhtWGdLME1pcFovTTNwbjR5N2orZUJrczltYiszNUdRSmpha1FKemswamtLYzV0QW9DbkdtUTBNb2hNd25XMitGb1BsODZ4c212c0NqcmdwaDcwWGN6ekhDL2NzUWlTWkdWSWhmVlRDVjNFbER2VUpReDBYMEU1cnRqeGVEVWdpK0hZRWNQVXd5SUNFdi9NaHFud1l1Y0lYZFZCbjFCeENEVmhsblZGREoyYm5LNEdFS2hmQ3RFQlFLRVFvUkNoRUtFUW9SVzczQmpwSEdWUWh5OUM3ajYxY2F3eW9FT1htWGNZNUxvNFpKL0VYcGl6Y0JvOHFEK1ZPOCtwVTB1Y3U3WVhjUDdDNUlFa0g2M2VINUN4SzVDMUx5SjNkUlZ3QzhvZmFYZHVvdTdkamQ1bTVZeXBxN0lDVnZiYTdmdFlDcHMrcDgwRERKQlUxc2hOM1d0amc4RnIzZDVGTHNScjFuNnIzZTVlcVlqblJPbXl1dHV1REVVek5sM3dycUtvL1VUd2R2OXcyRlhweHpoTFFMS3FHVXRVOC91OFNqMTV4dS9iYnpralpyZWYvdkNWN3FiSlhTQ2k1MXRINWNCcjJNTkpmUk5uNVJmb3dpN2JFcmtqWTUxMUFlN0ZJVWRUajhwNHRSMU42amREbUtHbTlkUzBQME0xWWtxYVprWElHaXBsdlhraEM5ajkyZ296c3p0UFd3WkpBUTVRWnU3RG1sV3puWFpoVnhqVCs3UHZGbWpUSkVaYlIzK0xIUjhFcGI0RzZ6ci91dXJFNGZvS2lSTE5pWERWcFdqcUkycHlqeTdUR0JscU1vOVpjRnJsSEtrVkhFVmV0d1pCUlJ6VUljR1VWU0UrYVJVV1JWMmpJeWlxcit5OGdvMHFyVUhSaEZYS1dYSTZPSWFwN015Q2hLVlFqb2k2SmRqN2dxMkoxUnRIc1BSR29VcGcrS3RJaEhIejVUN1lnaVhUeitqV3VYVlRjZHU2Q0kxalZwcmdyVnFrWFpCVVdXKzhicGxIZW4wZ1ZGbXU4UFdTb0VuU3FoM0dnYmw3WVZJcDFibjBnckFQR1dRdkM1R3hGcnVJM2JVQWc1TjBUVWRCdVhVd2c3OThxNk5xN3Uzcyt1N2dweDdnZHgreE9GcFVMb3VkTVNxRU4xZDBuZnhEUDFwRTkxZDBsVG56SmZQRUVjZFk1RTdUc3ZocHVjTDhoekpHcmJtQmpxdHdEVXd6ajJxbTRGR0lVd0Q1Tm1xbnQrSUJUQ3phU1pESXArdWl5RVJQWm54eXBPenIxc1NuWitaOE1tRkJRdHRUbWhYYXRlb2tnTElaVlFVQ1NGR3NnVENJcTBWTllGUkJhc2RFZHVLQ2g2Ty9wOEhjM01JSGZFbHpIUWhXai95cDZDb1lnV3ExM1d5d1VUUmJsWGlaVGJ4S0tnS1B0YWh6TnBsM0J6N2lVZUJJaWkvSko1aWdBQm95amxaUTBYUlRRZmVBU0hJczV2ZHdnV1JWc2RCdUlCUlc4aFNSNVE5QllTZG9HaWw1Q0lEeFM5aElSOW9HaWxGL0FvV3NVT0hrVldWTElEb3Vpb1pNZEQwZklQWVZIRWkrVDBneUp5aHlJTEZQVkZFZjA5RkNXbktPSkEwYkFvMGtCUm9LZ3hpaVJRRkNnS0ZBV0tvRkUwKzBVUkI0b0NSWUdpUUZHZ0NPdmNQbEFVS09vdUM0RWlHQlFSS0lxbVFGR2dLRkJVSnd1T1VQUzRHZXdIUlkrdytFSFJJMHpKRDRxTzdyYkJvZWpvUGlVVWlwVFhsM0dSVWZRWWZhRDcxNnlCVUNUNXk3aUw2U0pBS0tLeWtUOUFLT0tpa1Q5QUtDb2MrUU9FSWlzYStZT0Vvc1ByK3Jjd1FhR29hT1FQVkZYMDBYVjlpS3JvazRFZUdGV1JmVENEQUtNcTB2S0JIaUROM0ZRKzBFTkJxcUlQQm5yYzl4Q0VQbFptc1lkQW1NT2lia2IrbEUvS01RSS9Uc0FmQ2lhenQ2RmdaVCsvWkdCaFlrOUR3Y3FudDRFcEJObmZEQk5OM2hRQ1RQSUtGQUxPbzhQVUEvVG9RQ0ZvUWpRZDhxZkNMMUlJUmZWb1N5RmdRN1FaSmtMMktLY1EyQTZ0RlNKTkRpejkvaTZ0MHVUQ2JncGhTWng0ODFoT1UxaFlXRmhZV0ZqWU5QMERGb1U1UWk0bzM2QUFBQUFBU1VWT1JLNUNZSUk9IiB4PSI5MiIgeT0iMTMyIiB3aWR0aD0iOTIiIGhlaWdodD0iMTA2IiB0cmFuc2Zvcm09InJvdGF0ZSg4IDEzOC4wIDE4NSkiLz48Y2lyY2xlIGN4PSIyMTQiIGN5PSI0NCIgcj0iMTQiIGZpbGw9IiM5QzY4Q0UiLz48Y2lyY2xlIGN4PSIzMzgiIGN5PSI2MCIgcj0iMjAiIGZpbGw9IiNDQzREOEIiLz48Y2lyY2xlIGN4PSI0MzAiIGN5PSIxOTYiIHI9IjE3IiBmaWxsPSIjRjhFNDMwIi8+PGNpcmNsZSBjeD0iMjMyIiBjeT0iMjM2IiByPSI5IiBmaWxsPSIjMDlDMjlDIi8+PGNpcmNsZSBjeD0iNTgwIiBjeT0iNjIiIHI9IjE3IiBmaWxsPSIjRjhFNDMwIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIxOTYiIHI9IjExIiBmaWxsPSIjQ0M0RDhCIi8+PC9zdmc+") no-repeat right 0 top 0/auto calc(100% - 8px)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#F8E430 0 25%,#CC4D8B 25% 50%,#09C29C 50% 75%,#9C68CE 75%)}
+.hero .eyebrow,.hero .big{color:#F8E430}
+.hero h1{max-width:380px}
+.hero .days{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.hero .big{font-size:46px}
+@media (max-width:1180px){.hero{background-image:none}}
+@media (max-width:820px){.brand{padding:0 8px 0 0}.brand img{width:48px;height:48px}}
+select.status-sel{font-weight:700}
+select.status-sel.st-done{background-color:var(--done-bg);color:var(--done);border-color:transparent}
+select.status-sel.st-soon{background-color:var(--soon-bg);color:var(--soon);border-color:transparent}
+select.status-sel.st-late{background-color:var(--late-bg);color:var(--late);border-color:transparent}
+.status-head{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.sheet.tent-sheet{width:min(760px,100%);max-width:760px;max-height:calc(100vh - 40px);overflow:auto}
+.tent-card{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px}
+.tent-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.tent-top h3.name{margin:0;font-size:24px;line-height:1.15;font-weight:600}
+.tent-logo{width:200px;height:120px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;color:#5d5e7a}
+.tent-logo .muted,.tent-logo a{color:#5d5e7a}.tent-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.tent-desc{margin:0;white-space:pre-line;max-width:65ch}
+.tent-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px}
+.tent-facts h3{margin:0 0 6px;font-size:15px}.tent-facts dl{margin:0;display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:4px 12px;font-size:14px}
+.tent-facts dt{color:var(--muted)}.tent-facts dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.place{border-top:1px solid var(--line);padding-top:12px}.place summary{cursor:pointer;font-weight:600;margin-bottom:10px}
+.map-panel{background:#161738;color:#fff;border-radius:10px;overflow:hidden}
+.map-scroll{overflow:auto}
+.map-fit{margin:0 auto;overflow:hidden}
+.map-board{transform-origin:0 0}
+.tent{--c:#F8E430;display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--c);color:#161738;font:700 16px/1 var(--font);font-style:normal;cursor:pointer}
+.map-board .tent{position:absolute;width:38px;height:38px;margin:-3px;box-shadow:0 0 0 3px #161738,3px 5px 0 3px #0B0C24}
+.map-board .tent:hover,.map-board .tent:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:2}
+.tent.maybe{background:#161738;color:#fff;border:3px dashed var(--c)}
+.tent.free{background:#161738;color:#c9cae4;border:2px solid #6d70a8}
+.map-key{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px 18px 16px;font-size:14px;color:#c9cae4}
+.map-key span{display:inline-flex;align-items:center;gap:7px}.map-key .tent{width:18px;height:18px;cursor:default}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.zone{display:grid;gap:8px;margin-top:10px}.zone>div{display:flex;gap:10px;align-items:center}
+.map-board.editing .tent{cursor:grab;touch-action:none;user-select:none}
+.map-board .tent.drag{cursor:grabbing;outline:3px solid #fff;outline-offset:3px;z-index:3}
+.map-board .tent.fresh{outline:3px solid #F8E430;outline-offset:4px}
+.map-tools{position:sticky;top:8px;z-index:5}
+.art{--c:#09C29C;position:absolute;width:39px;height:39px;filter:drop-shadow(4px 5px 0 #0B0C24);background:conic-gradient(from 315deg,color-mix(in srgb,var(--c) 65%,#fff) 0 25%,color-mix(in srgb,var(--c) 72%,#000) 0 50%,color-mix(in srgb,var(--c) 58%,#000) 0 75%,color-mix(in srgb,var(--c) 85%,#fff) 0)}
+.art.big{width:84px;height:79px}
+.map-board.editing [data-block]{cursor:grab;touch-action:none}
+.map-board.editing [data-block]:hover,.map-board [data-block]:focus-visible{outline:2px dashed #fff;outline-offset:4px}
+.map-board [data-block].drag{cursor:grabbing;outline:3px solid #fff;outline-offset:4px}
+.turn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.turn output{min-width:56px;font-weight:700;text-align:center}
+</style>
+
+<div class="shell">
+  <aside id="side" aria-label="Navigasjon"></aside>
+  <div class="main" id="main" aria-live="polite"></div>
+</div>
+<div id="layer"></div>
+
+<template id="map-tpl"><div style="position: relative; width: 1280px; height: 1060px">
+<div aria-hidden="true" style="position: absolute; left: 152px; top: -35px; width: 969px; height: 1113px; border-radius: 44px; background-color: #1B1D46; background-image: radial-gradient(circle, #24265A 2.2px, transparent 2.6px); background-size: 11px 11px"></div>
+<div style="position: absolute; left: 192px; top: 5px; width: 889px; height: 1033px; border-radius: 10px; background-color: #25275E; background-image: repeating-linear-gradient(0deg, #1E2052 0 2px, transparent 2px 30px), repeating-linear-gradient(90deg, #1E2052 0 2px, transparent 2px 60px); border: 5px solid #5B5E9E; outline: 2px solid #3A3D78; outline-offset: -11px; box-sizing: border-box"></div>
+<svg data-block="Vest, blek" aria-hidden="true" width="84" height="174" viewBox="0 0 84 174" opacity="0.4" style="position: absolute; left: 224px; top: 40px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="0" width="42.0" height="174" fill="#DE8BB4"></rect><rect x="42.0" y="0" width="42.0" height="174" fill="#9E4076"></rect><line x1="0" y1="87.0" x2="84" y2="87.0" stroke="#CC4D8B" stroke-width="2" opacity="0.8"></line><line x1="42.0" y1="0" x2="42.0" y2="174" stroke="#7A3566" stroke-width="3"></line><rect x="0" y="0" width="84" height="174" rx="5" fill="none" stroke="#DE8BB4" stroke-width="1.5"></rect></svg>
+<svg data-block="Vest" aria-hidden="true" width="84" height="158" viewBox="0 0 84 158" style="position: absolute; left: 224px; top: 218px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="0" width="42.0" height="158" fill="#DE8BB4"></rect><rect x="42.0" y="0" width="42.0" height="158" fill="#9E4076"></rect><line x1="0" y1="79" x2="84" y2="79" stroke="#CC4D8B" stroke-width="2" opacity="0.8"></line><line x1="42.0" y1="0" x2="42.0" y2="158" stroke="#7A3566" stroke-width="3"></line><rect x="0" y="0" width="84" height="158" rx="5" fill="none" stroke="#DE8BB4" stroke-width="1.5"></rect></svg>
+<svg data-block="Info" aria-hidden="true" width="84" height="79" viewBox="0 0 84 79" style="position: absolute; left: 462px; top: 143px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><polygon points="0.0,0.0 84.0,0.0 42.0,39.5" fill="#F3F3FA"></polygon><polygon points="84.0,0.0 84.0,79.0 42.0,39.5" fill="#B7B8C7"></polygon><polygon points="0.0,79.0 84.0,79.0 42.0,39.5" fill="#8C8DA1"></polygon><polygon points="0.0,0.0 0.0,79.0 42.0,39.5" fill="#EDEDF7"></polygon><rect x="0.0" y="0.0" width="84.0" height="79.0" rx="5" fill="none" stroke="#F3F3FA" stroke-width="1.5"></rect><circle cx="42.0" cy="39.5" r="2.5" fill="#161738"></circle></svg>
+<svg data-block="Nord" aria-hidden="true" width="333" height="79" viewBox="0 0 333 79" style="position: absolute; left: 549px; top: 143px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="0" width="333" height="39.5" fill="#DE8BB4"></rect><rect x="0" y="39.5" width="333" height="39.5" fill="#9E4076"></rect><line x1="84" y1="0" x2="84" y2="79" stroke="#CC4D8B" stroke-width="2" opacity="0.8"></line><line x1="168" y1="0" x2="168" y2="79" stroke="#CC4D8B" stroke-width="2" opacity="0.8"></line><line x1="252" y1="0" x2="252" y2="79" stroke="#CC4D8B" stroke-width="2" opacity="0.8"></line><line x1="0" y1="39.5" x2="333" y2="39.5" stroke="#7A3566" stroke-width="3"></line><rect x="0" y="0" width="333" height="79" rx="5" fill="none" stroke="#DE8BB4" stroke-width="1.5"></rect></svg>
+<svg data-block="Vann" aria-hidden="true" width="39" height="40" viewBox="0 0 39 40" style="position: absolute; left: 1016px; top: 46px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><polygon points="0.0,0.0 39.0,0.0 19.5,20.0" fill="#8DCEF5"></polygon><polygon points="39.0,0.0 39.0,40.0 19.5,20.0" fill="#418CC2"></polygon><polygon points="0.0,40.0 39.0,40.0 19.5,20.0" fill="#356D9D"></polygon><polygon points="0.0,0.0 0.0,40.0 19.5,20.0" fill="#4FB3F0"></polygon><rect x="0.0" y="0.0" width="39.0" height="40.0" rx="5" fill="none" stroke="#8DCEF5" stroke-width="1.5"></rect><circle cx="19.5" cy="20.0" r="2.5" fill="#161738"></circle></svg>
+<svg data-block="Øst 1" aria-hidden="true" width="39.0" height="121.3" viewBox="0.0 0.0 39.0 121.3" style="position: absolute; left: 1016.0px; top: 89.0px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="0.0" width="19.5" height="121.3" fill="#BF9DDF"></rect><rect x="19.5" y="0.0" width="19.5" height="121.3" fill="#7A54A8"></rect><line x1="0" y1="39.9" x2="39" y2="39.9" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="0" y1="81.4" x2="39" y2="81.4" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="19.5" y1="0.0" x2="19.5" y2="121.3" stroke="#60448A" stroke-width="3"></line><rect x="0" y="0.0" width="39" height="121.3" rx="5" fill="none" stroke="#BF9DDF" stroke-width="1.5"></rect></svg>
+<svg data-block="Øst 2" aria-hidden="true" width="39.0" height="121.3" viewBox="0.0 124.3 39.0 121.3" style="position: absolute; left: 1016.0px; top: 213.3px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="124.3" width="19.5" height="121.3" fill="#BF9DDF"></rect><rect x="19.5" y="124.3" width="19.5" height="121.3" fill="#7A54A8"></rect><line x1="0" y1="164.2" x2="39" y2="164.2" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="0" y1="205.6" x2="39" y2="205.6" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="19.5" y1="124.3" x2="19.5" y2="245.6" stroke="#60448A" stroke-width="3"></line><rect x="0" y="124.3" width="39" height="121.3" rx="5" fill="none" stroke="#BF9DDF" stroke-width="1.5"></rect></svg>
+<svg data-block="Øst 3" aria-hidden="true" width="39.0" height="38.4" viewBox="0.0 248.6 39.0 38.4" style="position: absolute; left: 1016.0px; top: 337.6px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="248.6" width="19.5" height="38.4" fill="#BF9DDF"></rect><rect x="19.5" y="248.6" width="19.5" height="38.4" fill="#7A54A8"></rect><line x1="19.5" y1="248.6" x2="19.5" y2="287.0" stroke="#60448A" stroke-width="3"></line><rect x="0" y="248.6" width="39" height="38.4" rx="5" fill="none" stroke="#BF9DDF" stroke-width="1.5"></rect></svg>
+<svg data-block="Midten loddrett" aria-hidden="true" width="83" height="322" viewBox="0 0 83 322" style="position: absolute; left: 796px; top: 376px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="0" width="41.5" height="322" fill="#5FD7BF"></rect><rect x="41.5" y="0" width="41.5" height="322" fill="#0C9783"></rect><line x1="0" y1="83" x2="83" y2="83" stroke="#09C29C" stroke-width="2" opacity="0.8"></line><line x1="0" y1="166" x2="83" y2="166" stroke="#09C29C" stroke-width="2" opacity="0.8"></line><line x1="0" y1="249" x2="83" y2="249" stroke="#09C29C" stroke-width="2" opacity="0.8"></line><line x1="41.5" y1="0" x2="41.5" y2="322" stroke="#0F756F" stroke-width="3"></line><rect x="0" y="0" width="83" height="322" rx="5" fill="none" stroke="#5FD7BF" stroke-width="1.5"></rect></svg>
+<svg data-block="Midten vannrett" aria-hidden="true" width="356" height="79" viewBox="0 0 356 79" style="position: absolute; left: 407px; top: 736px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="0" width="356" height="39.5" fill="#5FD7BF"></rect><rect x="0" y="39.5" width="356" height="39.5" fill="#0C9783"></rect><line x1="79" y1="0" x2="79" y2="79" stroke="#09C29C" stroke-width="2" opacity="0.8"></line><line x1="158" y1="0" x2="158" y2="79" stroke="#09C29C" stroke-width="2" opacity="0.8"></line><line x1="237" y1="0" x2="237" y2="79" stroke="#09C29C" stroke-width="2" opacity="0.8"></line><line x1="316" y1="0" x2="316" y2="79" stroke="#09C29C" stroke-width="2" opacity="0.8"></line><line x1="0" y1="39.5" x2="356" y2="39.5" stroke="#0F756F" stroke-width="3"></line><rect x="0" y="0" width="356" height="79" rx="5" fill="none" stroke="#5FD7BF" stroke-width="1.5"></rect></svg>
+<svg data-block="Øst 4" aria-hidden="true" width="39.0" height="110.1" viewBox="0.0 0.0 39.0 110.1" style="position: absolute; left: 1016.0px; top: 565.0px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="0.0" width="19.5" height="110.1" fill="#BF9DDF"></rect><rect x="19.5" y="0.0" width="19.5" height="110.1" fill="#7A54A8"></rect><line x1="0" y1="36.2" x2="39" y2="36.2" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="0" y1="73.9" x2="39" y2="73.9" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="19.5" y1="0.0" x2="19.5" y2="110.1" stroke="#60448A" stroke-width="3"></line><rect x="0" y="0.0" width="39" height="110.1" rx="5" fill="none" stroke="#BF9DDF" stroke-width="1.5"></rect></svg>
+<svg data-block="Øst 5" aria-hidden="true" width="39.0" height="110.1" viewBox="0.0 113.1 39.0 110.1" style="position: absolute; left: 1016.0px; top: 678.1px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="113.1" width="19.5" height="110.1" fill="#BF9DDF"></rect><rect x="19.5" y="113.1" width="19.5" height="110.1" fill="#7A54A8"></rect><line x1="0" y1="149.3" x2="39" y2="149.3" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="0" y1="187.0" x2="39" y2="187.0" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="19.5" y1="113.1" x2="19.5" y2="223.2" stroke="#60448A" stroke-width="3"></line><rect x="0" y="113.1" width="39" height="110.1" rx="5" fill="none" stroke="#BF9DDF" stroke-width="1.5"></rect></svg>
+<svg data-block="Øst 6" aria-hidden="true" width="39.0" height="110.1" viewBox="0.0 226.2 39.0 110.1" style="position: absolute; left: 1016.0px; top: 791.2px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="226.2" width="19.5" height="110.1" fill="#BF9DDF"></rect><rect x="19.5" y="226.2" width="19.5" height="110.1" fill="#7A54A8"></rect><line x1="0" y1="262.4" x2="39" y2="262.4" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="0" y1="300.1" x2="39" y2="300.1" stroke="#9C68CE" stroke-width="2" opacity="0.8"></line><line x1="19.5" y1="226.2" x2="19.5" y2="336.3" stroke="#60448A" stroke-width="3"></line><rect x="0" y="226.2" width="39" height="110.1" rx="5" fill="none" stroke="#BF9DDF" stroke-width="1.5"></rect></svg>
+<svg data-block="Øst 7" aria-hidden="true" width="39.0" height="34.7" viewBox="0.0 339.3 39.0 34.7" style="position: absolute; left: 1016.0px; top: 904.3px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0" y="339.3" width="19.5" height="34.7" fill="#BF9DDF"></rect><rect x="19.5" y="339.3" width="19.5" height="34.7" fill="#7A54A8"></rect><line x1="19.5" y1="339.3" x2="19.5" y2="374.0" stroke="#60448A" stroke-width="3"></line><rect x="0" y="339.3" width="39" height="34.7" rx="5" fill="none" stroke="#BF9DDF" stroke-width="1.5"></rect></svg>
+<svg data-block="Sør 1" aria-hidden="true" width="111.5" height="39.0" viewBox="0.0 0.0 111.5 39.0" style="position: absolute; left: 358.0px; top: 967.0px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0.0" y="0" width="111.5" height="19.5" fill="#FAED78"></rect><rect x="0.0" y="19.5" width="111.5" height="19.5" fill="#C0B132"></rect><line x1="36.7" y1="0" x2="36.7" y2="39" stroke="#F8E430" stroke-width="2" opacity="0.8"></line><line x1="74.9" y1="0" x2="74.9" y2="39" stroke="#F8E430" stroke-width="2" opacity="0.8"></line><line x1="0.0" y1="19.5" x2="111.5" y2="19.5" stroke="#928834" stroke-width="3"></line><rect x="0.0" y="0" width="111.5" height="39" rx="5" fill="none" stroke="#FAED78" stroke-width="1.5"></rect></svg>
+<svg data-block="Sør 2" aria-hidden="true" width="111.5" height="39.0" viewBox="114.5 0.0 111.5 39.0" style="position: absolute; left: 472.5px; top: 967.0px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="114.5" y="0" width="111.5" height="19.5" fill="#FAED78"></rect><rect x="114.5" y="19.5" width="111.5" height="19.5" fill="#C0B132"></rect><line x1="151.2" y1="0" x2="151.2" y2="39" stroke="#F8E430" stroke-width="2" opacity="0.8"></line><line x1="189.4" y1="0" x2="189.4" y2="39" stroke="#F8E430" stroke-width="2" opacity="0.8"></line><line x1="114.5" y1="19.5" x2="226.1" y2="19.5" stroke="#928834" stroke-width="3"></line><rect x="114.5" y="0" width="111.5" height="39" rx="5" fill="none" stroke="#FAED78" stroke-width="1.5"></rect></svg>
+<svg data-block="Sør 3" aria-hidden="true" width="111.5" height="39.0" viewBox="229.1 0.0 111.5 39.0" style="position: absolute; left: 587.1px; top: 967.0px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="229.1" y="0" width="111.5" height="19.5" fill="#FAED78"></rect><rect x="229.1" y="19.5" width="111.5" height="19.5" fill="#C0B132"></rect><line x1="265.8" y1="0" x2="265.8" y2="39" stroke="#F8E430" stroke-width="2" opacity="0.8"></line><line x1="304.0" y1="0" x2="304.0" y2="39" stroke="#F8E430" stroke-width="2" opacity="0.8"></line><line x1="229.1" y1="19.5" x2="340.6" y2="19.5" stroke="#928834" stroke-width="3"></line><rect x="229.1" y="0" width="111.5" height="39" rx="5" fill="none" stroke="#FAED78" stroke-width="1.5"></rect></svg>
+<svg data-block="Sør 4" aria-hidden="true" width="35.2" height="39.0" viewBox="343.6 0.0 35.2 39.0" style="position: absolute; left: 701.6px; top: 967.0px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="343.6" y="0" width="35.2" height="19.5" fill="#FAED78"></rect><rect x="343.6" y="19.5" width="35.2" height="19.5" fill="#C0B132"></rect><line x1="343.6" y1="19.5" x2="378.8" y2="19.5" stroke="#928834" stroke-width="3"></line><rect x="343.6" y="0" width="35.2" height="39" rx="5" fill="none" stroke="#FAED78" stroke-width="1.5"></rect></svg>
+<svg data-block="Sør 5" aria-hidden="true" width="37.0" height="39.0" viewBox="0.0 0.0 37.0 39.0" style="position: absolute; left: 854.0px; top: 967.0px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="0.0" y="0" width="37.0" height="19.5" fill="#FAED78"></rect><rect x="0.0" y="19.5" width="37.0" height="19.5" fill="#C0B132"></rect><line x1="0.0" y1="19.5" x2="37.0" y2="19.5" stroke="#928834" stroke-width="3"></line><rect x="0.0" y="0" width="37.0" height="39" rx="5" fill="none" stroke="#FAED78" stroke-width="1.5"></rect></svg>
+<svg data-block="Sør 6" aria-hidden="true" width="117.0" height="39.0" viewBox="40.0 0.0 117.0 39.0" style="position: absolute; left: 894.0px; top: 967.0px; overflow: visible; filter: drop-shadow(4px 5px 0 #0B0C24)"><rect x="40.0" y="0" width="117.0" height="19.5" fill="#FAED78"></rect><rect x="40.0" y="19.5" width="117.0" height="19.5" fill="#C0B132"></rect><line x1="78.5" y1="0" x2="78.5" y2="39" stroke="#F8E430" stroke-width="2" opacity="0.8"></line><line x1="118.5" y1="0" x2="118.5" y2="39" stroke="#F8E430" stroke-width="2" opacity="0.8"></line><line x1="40.0" y1="19.5" x2="157.0" y2="19.5" stroke="#928834" stroke-width="3"></line><rect x="40.0" y="0" width="117.0" height="39" rx="5" fill="none" stroke="#FAED78" stroke-width="1.5"></rect></svg>
+<div style="position: absolute; left: 150px; top: 600px; width: 158px; height: 252px; background: #F8E430; clip-path: polygon(0% 10%, 80% 0%, 100% 57%, 22% 68%, 22% 100%, 0% 100%)"></div>
+<div style="position: absolute; left: 162px; top: 652px; width: 130px; font-family: Titillium Web, sans-serif; font-weight: 700; font-size: 24px; color: #161738; letter-spacing: 0.12em; text-transform: uppercase">Scene</div>
+<svg role="img" aria-label="Olav Tryggvason-statuen på søylen, sett ovenfra, med kompassrosen i dekket rundt" width="300" height="300" viewBox="0 0 300 300" style="position: absolute; left: 467px; top: 282px; overflow: visible"><polygon points="150,150 141.0,104.9 150.0,0.0" fill="#34377A"></polygon><polygon points="150,150 150.0,0.0 159.0,104.9" fill="#2A2C66"></polygon><polyline points="141.0,104.9 150.0,0.0 159.0,104.9" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 159.0,104.9 192.9,46.5" fill="#34377A"></polygon><polygon points="150,150 192.9,46.5 175.6,111.8" fill="#2A2C66"></polygon><polyline points="159.0,104.9 192.9,46.5 175.6,111.8" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 175.6,111.8 256.1,43.9" fill="#34377A"></polygon><polygon points="150,150 256.1,43.9 188.2,124.4" fill="#2A2C66"></polygon><polyline points="175.6,111.8 256.1,43.9 188.2,124.4" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 188.2,124.4 253.5,107.1" fill="#34377A"></polygon><polygon points="150,150 253.5,107.1 195.1,141.0" fill="#2A2C66"></polygon><polyline points="188.2,124.4 253.5,107.1 195.1,141.0" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 195.1,141.0 300.0,150.0" fill="#34377A"></polygon><polygon points="150,150 300.0,150.0 195.1,159.0" fill="#2A2C66"></polygon><polyline points="195.1,141.0 300.0,150.0 195.1,159.0" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 195.1,159.0 253.5,192.9" fill="#34377A"></polygon><polygon points="150,150 253.5,192.9 188.2,175.6" fill="#2A2C66"></polygon><polyline points="195.1,159.0 253.5,192.9 188.2,175.6" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 188.2,175.6 256.1,256.1" fill="#34377A"></polygon><polygon points="150,150 256.1,256.1 175.6,188.2" fill="#2A2C66"></polygon><polyline points="188.2,175.6 256.1,256.1 175.6,188.2" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 175.6,188.2 192.9,253.5" fill="#34377A"></polygon><polygon points="150,150 192.9,253.5 159.0,195.1" fill="#2A2C66"></polygon><polyline points="175.6,188.2 192.9,253.5 159.0,195.1" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 159.0,195.1 150.0,300.0" fill="#34377A"></polygon><polygon points="150,150 150.0,300.0 141.0,195.1" fill="#2A2C66"></polygon><polyline points="159.0,195.1 150.0,300.0 141.0,195.1" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 141.0,195.1 107.1,253.5" fill="#34377A"></polygon><polygon points="150,150 107.1,253.5 124.4,188.2" fill="#2A2C66"></polygon><polyline points="141.0,195.1 107.1,253.5 124.4,188.2" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 124.4,188.2 43.9,256.1" fill="#34377A"></polygon><polygon points="150,150 43.9,256.1 111.8,175.6" fill="#2A2C66"></polygon><polyline points="124.4,188.2 43.9,256.1 111.8,175.6" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 111.8,175.6 46.5,192.9" fill="#34377A"></polygon><polygon points="150,150 46.5,192.9 104.9,159.0" fill="#2A2C66"></polygon><polyline points="111.8,175.6 46.5,192.9 104.9,159.0" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 104.9,159.0 0.0,150.0" fill="#34377A"></polygon><polygon points="150,150 0.0,150.0 104.9,141.0" fill="#2A2C66"></polygon><polyline points="104.9,159.0 0.0,150.0 104.9,141.0" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 104.9,141.0 46.5,107.1" fill="#34377A"></polygon><polygon points="150,150 46.5,107.1 111.8,124.4" fill="#2A2C66"></polygon><polyline points="104.9,141.0 46.5,107.1 111.8,124.4" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 111.8,124.4 43.9,43.9" fill="#34377A"></polygon><polygon points="150,150 43.9,43.9 124.4,111.8" fill="#2A2C66"></polygon><polyline points="111.8,124.4 43.9,43.9 124.4,111.8" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="150,150 124.4,111.8 107.1,46.5" fill="#34377A"></polygon><polygon points="150,150 107.1,46.5 141.0,104.9" fill="#2A2C66"></polygon><polyline points="124.4,111.8 107.1,46.5 141.0,104.9" fill="none" stroke="#6A6DB0" stroke-width="1.5" stroke-linejoin="round"></polyline><circle cx="150" cy="150" r="52" fill="#25275E" stroke="#6A6DB0" stroke-width="2"></circle><circle cx="150" cy="150" r="46" fill="none" stroke="#3A3D78" stroke-width="2"></circle><polygon points="187.0,165.3 165.3,187.0 134.7,187.0 113.0,165.3 113.0,134.7 134.7,113.0 165.3,113.0 187.0,134.7" fill="#775399"></polygon><polygon points="179.6,162.2 162.2,179.6 137.8,179.6 120.4,162.2 120.4,137.8 137.8,120.4 162.2,120.4 179.6,137.8" fill="#9C68CE"></polygon><polygon points="172.2,159.2 159.2,172.2 140.8,172.2 127.8,159.2 127.8,140.8 140.8,127.8 159.2,127.8 172.2,140.8" fill="#B98FE0"></polygon><circle cx="150" cy="150" r="17" fill="#C9CAE4"></circle><g transform="translate(150 150) scale(1.45) translate(-150 -150)"><path d="M138,150 Q150,176 164,152 Z" fill="#178D75"></path><ellipse cx="150" cy="148" rx="15" ry="8" fill="#09C29C"></ellipse><rect x="160" y="144" width="16" height="6" rx="3" fill="#09C29C" transform="rotate(-20 160 147)"></rect><circle cx="177" cy="139" r="3.5" fill="#178D75"></circle><line x1="139" y1="152" x2="124" y2="170" stroke="#E8EAFF" stroke-width="2.5" stroke-linecap="round"></line><circle cx="150" cy="146" r="6.5" fill="#178D75"></circle><circle cx="150" cy="146" r="3" fill="#09C29C"></circle></g></svg>
+<div style="position: absolute; left: 517px; top: 590px; width: 200px; text-align: center; font-family: Titillium Web, sans-serif; font-size: 15px; line-height: 1.3; color: #C9CAE4; font-weight: 600">Olav Tryggvason</div>
+<div data-ride="Info" style="position: absolute; left: 488px; top: 200px; font-family: Titillium Web, sans-serif; font-weight: 700; font-size: 16px; color: #161738">INFO</div>
+<svg data-ride="Vann" role="img" aria-label="Vanntelt" width="20" height="26" viewBox="0 0 20 26" style="position: absolute; left: 1026px; top: 52px"><path d="M10,1 C10,1 2,11 2,17 A8,8 0 0 0 18,17 C18,11 10,1 10,1 Z" fill="#FFFFFF" stroke="#161738" stroke-width="2"></path></svg>
+<div style="position: absolute; left: 924px; top: 49px; background: #4FB3F0; color: #161738; font-family: Titillium Web, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 14px; border-radius: 999px; transform: rotate(-4deg); box-shadow: 3px 3px 0 #0B0C24">Vann</div>
+<div style="position: absolute; left: 466px; top: 0px; width: 300px; text-align: center; font-family: Titillium Web, sans-serif"><div style="display: inline-block; background: #F8E430; color: #161738; padding: 6px 14px 7px; transform: rotate(-3deg); box-shadow: 4px 4px 0 #0B0C24; text-align: left; white-space: nowrap"><div style="font-weight: 700; font-size: 20px; line-height: 1.1">↑ Munkegata</div></div></div>
+<div style="position: absolute; left: 10px; top: 442px; width: 150px; text-align: left; font-family: Titillium Web, sans-serif"><div style="display: inline-block; background: #F8E430; color: #161738; padding: 6px 14px 7px; transform: rotate(-3deg); box-shadow: 4px 4px 0 #0B0C24; text-align: left; white-space: nowrap"><div style="font-weight: 700; font-size: 20px; line-height: 1.1">← Kongens gate</div><div style="font-size: 14px; font-weight: 600; margin-top: -2px">mot Prinsen</div></div></div>
+<div style="position: absolute; left: 1089px; top: 442px; width: 170px; text-align: left; font-family: Titillium Web, sans-serif"><div style="display: inline-block; background: #F8E430; color: #161738; padding: 6px 14px 7px; transform: rotate(3deg); box-shadow: 4px 4px 0 #0B0C24; text-align: left; white-space: nowrap"><div style="font-weight: 700; font-size: 20px; line-height: 1.1">Kongens gate →</div><div style="font-size: 14px; font-weight: 600; margin-top: -2px">mot Nordre</div></div></div>
+<div style="position: absolute; left: 10px; top: 971px; width: 190px; text-align: left; font-family: Titillium Web, sans-serif"><div style="display: inline-block; background: #F8E430; color: #161738; padding: 6px 14px 7px; transform: rotate(2deg); box-shadow: 4px 4px 0 #0B0C24; text-align: left; white-space: nowrap"><div style="font-weight: 700; font-size: 20px; line-height: 1.1">← Trondheim Torg</div></div></div>
+<div style="position: absolute; left: 714px; top: 108px; background: #CC4D8B; color: #161738; font-family: Titillium Web, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 14px; border-radius: 999px; transform: rotate(-4deg); box-shadow: 3px 3px 0 #0B0C24">Nord</div>
+<div style="position: absolute; left: 944px; top: 465px; background: #9C68CE; color: #161738; font-family: Titillium Web, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 14px; border-radius: 999px; transform: rotate(5deg); box-shadow: 3px 3px 0 #0B0C24">Øst</div>
+<div style="position: absolute; left: 524px; top: 703px; background: #09C29C; color: #161738; font-family: Titillium Web, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 14px; border-radius: 999px; transform: rotate(-3deg); box-shadow: 3px 3px 0 #0B0C24">Midten</div>
+<div style="position: absolute; left: 637px; top: 928px; background: #F8E430; color: #161738; font-family: Titillium Web, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 14px; border-radius: 999px; transform: rotate(3deg); box-shadow: 3px 3px 0 #0B0C24">Sør</div>
+</div></template>
+<script>
+(function(){
+"use strict";
+var SHEET_ID = "1fAflnuwgPrlgLGX4vIeT-xGE9RyMsAXWArUVQULq1YI";
+var DB_ID = "1mCm9cPgKumpj49vA9G-kPtAibv0-ek6YvjdmfGnNXl0"; // utstillerdatabasen for 2027, leses bare
+var SHEET_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/edit";
+var SHEETS = "Google Sheets";
+var LOGO = "data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIGlkPSJMYXllcl8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMjY0IDI2NCI+PHN0eWxlIHR5cGU9InRleHQvY3NzIj4gLnN0MHtmaWxsOiNGRkZGRkY7fSAuc3Qxe2ZpbGw6IzE2MTczODt9IC5zdDJ7ZmlsbDojRjhFNDMwO30gLnN0M3tmaWxsOiNDQzREOEI7fSAuc3Q0e2ZpbGw6IzA5QzI5Qzt9IC5zdDV7ZmlsbDojOUM2OENFO30gLnN0NntmaWxsOiM3NzUzOTk7fSAuc3Q3e2ZpbGw6I0E4NDM3NTt9IC5zdDh7ZmlsbDojMTc4RDc1O30gPC9zdHlsZT48Y2lyY2xlIGNsYXNzPSJzdDIiIGN4PSIxMzIiIGN5PSIxMzIiIHI9IjEzMiIvPjxnPjxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik00My4yNCwxMzMuMTRjLTUuNTQsMS4wMi02Ljg1LDUuNTMtNS41MSwxNS40NGMxLjA3LDcuNzUsMC41Myw4LjkyLTEuMzgsOS4yN2MtMS45MSwwLjM1LTMuNC0xLjA4LTQuMzQtNi4yIGMtMC45NC01LjEzLTAuOC04LjQzLDIuNS05LjgzbC0xLjI1LTYuODRjLTYuNTcsMi41NS04LjM2LDguMTMtNi42MywxNy41NGMxLjYzLDguODcsNS44NiwxMi43NiwxMS4xLDExLjggYzUuNzQtMS4wNSw2LjkzLTUuMzEsNS45LTEzLjc0Yy0xLjA2LTguMzgtMS4zNS0xMC41OCwxLjI1LTExLjA2YzIuMjYtMC40MSwzLjYzLDEuNjcsNC41NCw2LjY4YzEuMDEsNS40NywwLjUyLDkuMDctMy4xLDEwLjY5IGwxLjI4LDYuOTZjNy0yLjc1LDkuNC03Ljc4LDcuNDMtMTguNTNDNTMuMywxMzUuOCw0OS4wNiwxMzIuMDcsNDMuMjQsMTMzLjE0eiIvPjxwb2x5Z29uIGNsYXNzPSJzdDEiIHBvaW50cz0iMzEuNzYsOTEuNTkgMjkuODEsMTAwLjE3IDM5LjQzLDExNy45OCAyNi40MSwxMTUgMjQuOTYsMTIxLjM4IDUyLjAxLDEyNy41NiA1My40NywxMjEuMTkgNDUuOTUsMTE5LjQ3IDQxLjY3LDExMS4xNSA1Ny4xOSwxMDQuODcgNTguOTMsOTcuMjggMzkuMjgsMTA1LjczICIvPjxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik00Ni41NCw2Ny43M2wxMi45MSwyOC4zMWw0LjQtNS41bC0yLjkyLTYuMDJsOS41OS0xMi4wMWw2LjU3LDEuNDZsNC4zNS01LjQ1bC0zMC42LTYuMTZMNDYuNTQsNjcuNzN6IE02NC43NSw3MS4yN2wtNi4zNyw3Ljk3bC01LjExLTEwLjUxTDY0Ljc1LDcxLjI3eiIvPjxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik04Mi41NCwzNi45M2wtMTIuNDcsNi43M2wxMy4xNywyNC40MWw1LjY5LTMuMDZsLTQuMDgtNy41N2w3LjMyLTMuOTVjOC4xNi00LjMxLDEwLjY2LTkuMzMsNy43MS0xNC44MSBDOTYuNjcsMzIuNzIsOTEuNzksMzEuOTUsODIuNTQsMzYuOTN6IE04OS4yMyw0OC44NWwtNi45OSwzLjc3bC0zLjg4LTcuMTlsNi44Mi0zLjY4YzQuNjktMi41Myw3LjA5LTMuMzMsOC44OSwwLjAyIEM5NS41LDQ0LjQxLDk0LjIsNDYuMTYsODkuMjMsNDguODV6Ii8+PHBvbHlnb24gY2xhc3M9InN0MSIgcG9pbnRzPSIxMTQuNjUsNDguMjYgMTEzLjkxLDQyLjgxIDEzMC44OSw0MC41MSAxMzAuMTUsMzUuMDcgMTEzLjE3LDM3LjM3IDExMi40MSwzMS44MSAxMzIuNDksMjkuMDkgMTMxLjc1LDIzLjY1IDEwNS40NiwyNy4yMiAxMDkuMiw1NC43NCAxMzYuMyw1MS4wNiAxMzUuNTMsNDUuNDIgIi8+PHBhdGggY2xhc3M9InN0MSIgZD0iTTE3Mi44Niw0MC42NWMxLjU5LTUuODUtMS41Ny05LjQ5LTEwLjk5LTEyLjA1bC0xNC4wNi0zLjgybC03LjI3LDI2Ljc1bDYuMjYsMS43MWwyLjM1LTguNjNsNy41NCwyLjA1IGM1LjA3LDEuMzgsNi4zNiwyLjk4LDUuMjcsNi45OWwtMC40NSwxLjY1Yy0wLjIsMC43MS0wLjM1LDEuNTYsMC4yNiwyLjAxbDYuNTYsMS43OGMtMC40Ny0wLjQ5LTAuMzQtMS4yNi0wLjE3LTEuOWwwLjQ4LTEuNzYgYzEuMjktNC43MywwLjExLTcuMzUtMy41Ni05LjI3QzE2OS4zMiw0Ni4yNSwxNzEuNzcsNDQuNjYsMTcyLjg2LDQwLjY1eiBNMTY2LjI3LDM5LjI2bC0wLjEzLDAuNDljLTAuODcsMy4xOS0zLjg3LDIuNjYtOC4wNCwxLjUyIGwtNy41LTIuMDRsMi4wMS03LjQzbDcuNzMsMi4xQzE2NS4wOCwzNS4xOCwxNjcuMDgsMzYuMjYsMTY2LjI3LDM5LjI2eiIvPjxwb2x5Z29uIGNsYXNzPSJzdDEiIHBvaW50cz0iMjAxLjU1LDY0LjYxIDE4Ni43Miw1My4wOSAxOTAuNTQsNDguMTcgMjA1LjgsNjAuMDIgMjA5LjMzLDU1LjQ3IDE4OSwzOS42OSAxNzEuOTgsNjEuNjEgMTc3LjA2LDY1LjU1IDE4My4xNyw1Ny42OCAxOTcuOTksNjkuMTkgIi8+PHBvbHlnb24gY2xhc3M9InN0MSIgcG9pbnRzPSIyMDIuNCw4Mi4zNCAyMDcuMSw3OS41MSAyMTUuOTQsOTQuMTcgMjIwLjYzLDkxLjM0IDIxMS44LDc2LjY4IDIxNi41OSw3My43OSAyMjcuMDMsOTEuMTEgMjMxLjczLDg4LjI4IDIxOC4wNSw2NS41OSAxOTQuMzEsNzkuOTEgMjA4LjQsMTAzLjI5IDIxMy4yNiwxMDAuMzYgIi8+PHBhdGggY2xhc3M9InN0MSIgZD0iTTIyOC44NSwxMDMuMzFjLTUuNzgsMC44My03LjE0LDUuMDMtNi40NSwxMy40OWMwLjczLDguNDIsMC45MywxMC42My0xLjY4LDExLjAxIGMtMi4yOCwwLjMzLTMuNTYtMS44MS00LjI4LTYuODVjLTAuNzktNS41MS0wLjE2LTkuMSwzLjUyLTEwLjU2bC0xLTcuMDFjLTcuMTEsMi40Ny05LjcxLDcuNC04LjE3LDE4LjIyIGMxLjM3LDkuNTksNS40NiwxMy40OSwxMS4zMiwxMi42NWM1LjU4LTAuOCw3LjA2LTUuMjYsNi4xMi0xNS4yMmMtMC43Ni03Ljc5LTAuMTgtOC45NCwxLjc1LTkuMjFjMS45My0wLjI4LDMuMzUsMS4yMSw0LjA5LDYuMzcgYzAuNzQsNS4xNiwwLjQ3LDguNDYtMi44OSw5LjczbDAuOTgsNi45YzYuNjctMi4yOSw4LjY4LTcuOCw3LjMzLTE3LjI3QzIzOC4yMSwxMDYuNjEsMjM0LjEzLDEwMi41NSwyMjguODUsMTAzLjMxeiIvPjxwb2x5Z29uIGNsYXNzPSJzdDEiIHBvaW50cz0iMjM1LjA4LDEzOS4xIDIzMy4wNywxNDguODUgMjExLjM2LDE0NC4zOSAyMTAuMDEsMTUwLjk0IDIzMS43MywxNTUuNCAyMjkuNjQsMTY1LjYyIDIzNS4wOCwxNjYuNzMgMjQwLjUzLDE0MC4yMSAiLz48L2c+PGc+PHBvbHlnb24gY2xhc3M9InN0NyIgcG9pbnRzPSI3MC41MSwxOTMuNjggNjEuNjQsMTgzLjQzIDU5LjUzLDE4NS4yNiA2Mi44LDE4OS4wMiA1NC40MSwxOTYuMjggNTYuNTksMTk4LjgyIDY0Ljk5LDE5MS41NSA2OC4zOSwxOTUuNSAiLz48cGF0aCBjbGFzcz0ic3Q3IiBkPSJNNzkuMjgsMjAxLjA5bC01Ljc1LTQuNDlMNjUsMjA3LjU0bDIuNTYsMmwyLjc2LTMuNTNsMy4wNywyLjQxYzIuMDcsMS42MiwyLjM3LDIuNjEsMS4wOCw0LjI1bC0wLjUzLDAuNjggYy0wLjIyLDAuMjktMC40NiwwLjY1LTAuMjcsMC45N2wyLjY5LDIuMWMtMC4xMi0wLjMyLDAuMDgtMC42NSwwLjI5LTAuOTFsMC41Ni0wLjcyYzEuNTEtMS45MywxLjQ3LTMuMzcsMC4xNS00Ljk3IGMxLjk0LDAuODcsMy4zOCwwLjYxLDQuNjYtMS4wM0M4My44OSwyMDYuMzksODMuMTQsMjA0LjEsNzkuMjgsMjAxLjA5eiBNNzkuMjUsMjA2Ljg2bC0wLjE1LDAuMmMtMS4wMiwxLjMxLTIuMywwLjQ4LTQuMDEtMC44NSBsLTMuMDYtMi4zOWwyLjM3LTMuMDRsMy4xNiwyLjQ3Qzc5LjQ5LDIwNC43NSw4MC4yLDIwNS42NCw3OS4yNSwyMDYuODZ6Ii8+PHBhdGggY2xhc3M9InN0NyIgZD0iTTk1LjQsMjEwLjQ1Yy00LjMzLTIuMDQtOC42My0xLjEtMTAuNjIsMy4xMWwtMC4wNCwwLjA5Yy0yLjEzLDQuNTEtMC4wNyw3LjkxLDQuNDQsMTAuMDUgYzQuNCwyLjA4LDguNTMsMS40NCwxMC41OS0yLjkzbDAuMDUtMC4xMkMxMDEuODMsMjE2LjM3LDk5LjczLDIxMi41LDk1LjQsMjEwLjQ1eiBNOTYuNzMsMjE5LjI5bC0wLjAxLDAuMDIgYy0xLjM0LDIuODQtMy41MSwzLjAyLTYuMywxLjdjLTIuNzktMS4zMS0zLjg3LTMuMzEtMi42My01Ljk0bDAuMDEtMC4wMmMxLjM1LTIuODUsMy41Ny0zLjI2LDYuMzYtMS45MyBDOTYuOTMsMjE0LjQyLDk4LjEyLDIxNi4zMiw5Ni43MywyMTkuMjl6Ii8+PHBvbHlnb24gY2xhc3M9InN0NyIgcG9pbnRzPSIxMTYuMjksMjI3LjQ4IDExNi4yMSwyMjcuMjggMTA5Ljk3LDIxNi4yOSAxMDYuNzcsMjE1LjU5IDEwMy44MywyMjkuMTUgMTA2LjkyLDIyOS44MiAxMDguOTcsMjIwLjMzIDEwOS4wNywyMjAuNTUgMTE1LjM4LDIzMS42NiAxMTguNDQsMjMyLjMyIDEyMS4zOCwyMTguNzcgMTE4LjMyLDIxOC4xICIvPjxwYXRoIGNsYXNzPSJzdDciIGQ9Ik0xMzIuOCwyMTkuMTJsLTYuNDYsMC4wOGwwLjE3LDEzLjg4bDYuNjYtMC4wOGM1LjQ2LTAuMDcsOC40LTIuMTEsOC4zNC02LjkybC0wLjAxLTAuMSBDMTQxLjQ2LDIyMS4xMiwxMzguNDksMjE5LjA2LDEzMi44LDIxOS4xMnogTTEzOC4xOSwyMjYuMDdjMC4wMywyLjk4LTEuMzcsNC4wNS01LjIyLDQuMDlsLTMuMjUsMC4wNGwtMC4xLTguMjFsMy4wOS0wLjA0IGMzLjk2LTAuMDUsNS40NSwxLjA3LDUuNDksNC4wNlYyMjYuMDd6Ii8+PHBvbHlnb24gY2xhc3M9InN0NyIgcG9pbnRzPSIxNTYuNjksMjE1Ljg0IDE1Ny45MywyMjEuMDkgMTUwLjA1LDIyMi45NSAxNDguODEsMjE3LjY5IDE0NS42MywyMTguNDQgMTQ4LjgsMjMxLjk3IDE1MS45OSwyMzEuMjIgMTUwLjc2LDIyNS45OCAxNTguNjQsMjI0LjEzIDE1OS44NywyMjkuMzcgMTYzLjAyLDIyOC42MyAxNTkuODQsMjE1LjEgIi8+PHBvbHlnb24gY2xhc3M9InN0NyIgcG9pbnRzPSIxNzEuOTgsMjIyLjA3IDE3MC44LDIxOS41OSAxNzguNTQsMjE1LjkxIDE3Ny4zNywyMTMuNDIgMTY5LjYzLDIxNy4xMSAxNjguNDIsMjE0LjU3IDE3Ny41NywyMTAuMjMgMTc2LjM5LDIwNy43NSAxNjQuNDEsMjEzLjQ0IDE3MC4zNywyMjUuOTggMTgyLjcyLDIyMC4xMSAxODEuNDksMjE3LjU0ICIvPjxwb2x5Z29uIGNsYXNzPSJzdDciIHBvaW50cz0iMTkyLjEsMjEwLjAxIDE4Ny40LDIwMy42MyAxOTAuNDQsMjAxLjM5IDE4OC43MSwxOTkuMDYgMTgwLjE1LDIwNS4zNiAxODEuODcsMjA3LjcgMTg0LjkxLDIwNS40NiAxODkuNjIsMjExLjg1IDE4Ni41NywyMTQuMDggMTg4LjM4LDIxNi41MyAxOTYuOTQsMjEwLjIyIDE5NS4xNCwyMDcuNzggIi8+PHBvbHlnb24gY2xhc3M9InN0NyIgcG9pbnRzPSIyMTMuODQsMTkzLjA2IDIwMy41MiwxODMuNzUgMjAxLjYxLDE4NS44NiAyMDIuNTIsMTk0LjMgMTk0LjIsMTk0LjA4IDE5Mi4xNSwxOTYuMzUgMjAyLjQ5LDIwNS42NiAyMDQuNiwyMDMuMzIgMTk3LjY3LDE5Ny4wNyAyMDUuNCwxOTcuMTkgMjA1LjU1LDE5Ny4wMSAyMDQuNzYsMTg5LjEzIDIxMS43MywxOTUuNDEgIi8+PC9nPjxnPjxwb2x5Z29uIGNsYXNzPSJzdDciIHBvaW50cz0iMTY1LjIzLDEwMi45NCAxNzYuMDgsOTYuMzIgMTczLjE4LDkxLjU4IDE2MS4xOCw5OC45IDE1NC4yMiwxMTAuMzIgMTQzLjM4LDExNi45MiAxNDYuMjcsMTIxLjY3IDE1OC4yNiwxMTQuMzcgIi8+PHBvbHlnb24gY2xhc3M9InN0NyIgcG9pbnRzPSIxMDMuNDcsMTAyLjk1IDEwMS4yNyw4OS4wNiA5NS43OCw4OS45MyA5OC42MSwxMDcuODEgMTE0LjQ5LDExMC4zMSAxMTYuNjYsMTI0LjE4IDEyMi4xNiwxMjMuMzIgMTE5LjM1LDEwNS40NSAiLz48cG9seWdvbiBjbGFzcz0ic3Q3IiBwb2ludHM9IjE4MS45MiwxMjUuMjcgMTc0LjExLDEzMS41OCAxNjYuMzEsMTI1LjI3IDE1OC41MywxMzEuNTcgMTUyLjQ5LDEyNi42OSAxNDguOTksMTMxLjAxIDE1OC41MywxMzguNzMgMTY2LjMxLDEzMi40MiAxNzQuMTEsMTM4LjcyIDE4MS45MiwxMzIuNDIgMTg3Ljk5LDEzNy4zMSAxOTEuNDgsMTMyLjk5ICIvPjxwb2x5Z29uIGNsYXNzPSJzdDciIHBvaW50cz0iMTAyLjMzLDEzMS41OCA5NC41MywxMjUuMjcgODYuNzUsMTMxLjU3IDgwLjcxLDEyNi42OSA3Ny4yMSwxMzEuMDEgODYuNzUsMTM4LjczIDk0LjU0LDEzMi40MiAxMDIuMzMsMTM4LjcyIDExMC4xNSwxMzIuNDIgMTE2LjIxLDEzNy4zMSAxMTkuNywxMzIuOTkgMTEwLjE1LDEyNS4yNyAiLz48cGF0aCBjbGFzcz0ic3Q3IiBkPSJNMTM2LjEyLDE1Ny4wM2MyLjA5LTEuNzIsNC45NS00LjA4LDQuOTUtOC42NGgtNS41NmMwLDEuODUtMC45NSwyLjcyLTIuOTMsNC4zNSBjLTIuMDksMS43Mi00Ljk1LDQuMDgtNC45NSw4LjYzYzAsNC41NiwyLjg2LDYuOTIsNC45NSw4LjY1YzEuOTgsMS42MywyLjkzLDIuNSwyLjkzLDQuMzVjMCwxLjg2LTEsMi43Ny0yLjkzLDQuMzYgYy0yLjA5LDEuNzMtNC45NSw0LjA4LTQuOTUsOC42NGg1LjU2YzAtMS44NiwwLjk1LTIuNzIsMi45My00LjM1YzIuMDktMS43Myw0Ljk1LTQuMDksNC45NS04LjY1cy0yLjg2LTYuOTItNC45NS04LjY0IGMtMS45My0xLjU5LTIuOTMtMi41LTIuOTMtNC4zNkMxMzMuMTksMTU5LjUyLDEzNC4xNCwxNTguNjYsMTM2LjEyLDE1Ny4wM3oiLz48cmVjdCB4PSIxNjEuMzMiIHk9IjE0MS40MiIgdHJhbnNmb3JtPSJtYXRyaXgoMC45MTgzIC0wLjM5NTggMC4zOTU4IDAuOTE4MyAtNDQuMDEwMSA3Ny4yNDUpIiBjbGFzcz0ic3Q3IiB3aWR0aD0iNy43IiBoZWlnaHQ9IjcuNyIvPjxjaXJjbGUgY2xhc3M9InN0NyIgY3g9Ijk5LjciIGN5PSIxNDguMSIgcj0iNC41MSIvPjxlbGxpcHNlIHRyYW5zZm9ybT0ibWF0cml4KDAuOTczMiAtMC4yMjk4IDAuMjI5OCAwLjk3MzIgLTM2LjI0NzEgNDAuMDQwNykiIGNsYXNzPSJzdDciIGN4PSIxNTMuODIiIGN5PSIxNzUuNjciIHJ4PSI0LjUxIiByeT0iNC41MSIvPjxwYXRoIGNsYXNzPSJzdDciIGQ9Ik0xNDkuMzEsMTAzLjUxYzEuNywwLDMuMDgtMS4zOCwzLjA4LTMuMDhzLTEuMzgtMy4wOC0zLjA4LTMuMDhzLTMuMDgsMS4zOC0zLjA4LDMuMDggUzE0Ny42MSwxMDMuNTEsMTQ5LjMxLDEwMy41MXoiLz48cG9seWdvbiBjbGFzcz0ic3Q3IiBwb2ludHM9IjExOC4wNCw5MC45IDExOC43LDg2Ljc0IDExOS4zNSw4Mi41OCAxMTUuNDIsODQuMSAxMTEuNDksODUuNjEgMTE0Ljc3LDg4LjI2ICIvPjwvZz48Zz48cG9seWdvbiBjbGFzcz0ic3Q4IiBwb2ludHM9IjExMC40MiwxNDkuNjQgMTAzLjQ2LDE2MS4wNyA5Mi42MiwxNjcuNjggOTUuNTIsMTcyLjQyIDEwNy41LDE2NS4xMiAxMTQuNDcsMTUzLjY5IDEyNS4zMiwxNDcuMDggMTIyLjQyLDE0Mi4zMyAiLz48cG9seWdvbiBjbGFzcz0ic3Q4IiBwb2ludHM9IjE1NC4yMywxNTMuNyAxNTIuMDMsMTM5LjgxIDE0Ni41NCwxNDAuNjggMTQ5LjM2LDE1OC41NiAxNjUuMjQsMTYxLjA3IDE2Ny40MiwxNzQuOTQgMTcyLjkyLDE3NC4wOCAxNzAuMTEsMTU2LjIgIi8+PHBhdGggY2xhc3M9InN0OCIgZD0iTTEzNi4xMiw4NS4yNWMyLjA5LTEuNzIsNC45NS00LjA4LDQuOTUtOC42NGgtNS41NmMwLDEuODUtMC45NSwyLjcyLTIuOTMsNC4zNSBjLTIuMDksMS43Mi00Ljk1LDQuMDgtNC45NSw4LjY0YzAsNC41NiwyLjg2LDYuOTIsNC45NSw4LjY1YzEuOTgsMS42MywyLjkzLDIuNSwyLjkzLDQuMzVjMCwxLjg2LTAuOTUsMi43My0yLjkzLDQuMzYgYy0yLjA5LDEuNzItNC45NSw0LjA5LTQuOTUsOC42NWg1LjU2YzAtMS44NiwwLjk1LTIuNzMsMi45My00LjM2YzIuMDktMS43Miw0Ljk1LTQuMDksNC45NS04LjY1cy0yLjg2LTYuOTItNC45NS04LjY0IGMtMS45OC0xLjYzLTIuOTMtMi41LTIuOTMtNC4zNkMxMzMuMTksODcuNzQsMTM0LjE0LDg2Ljg4LDEzNi4xMiw4NS4yNXoiLz48cmVjdCB4PSI4Mi44NiIgeT0iMTEwLjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuOTE4MyAtMC4zOTU4IDAuMzk1OCAwLjkxODMgLTM4LjE4MTUgNDMuNjYwMSkiIGNsYXNzPSJzdDgiIHdpZHRoPSI3LjciIGhlaWdodD0iNy43Ii8+PHBvbHlnb24gY2xhc3M9InN0OCIgcG9pbnRzPSIxMTUuMjIsMTc5LjM1IDExOS4wOCwxODEuMDEgMTE5LjI5LDE2OS45MSAxMTEuMzUsMTc3LjY4ICIvPjxwb2x5Z29uIGNsYXNzPSJzdDgiIHBvaW50cz0iMTc1LjU0LDExNS4wNiAxNzMuNzksMTExLjIzIDE2My4xOCwxMTkuOTggMTc3LjI5LDExOC44OSAiLz48L2c+PC9zdmc+"; // SF Logo_Badge.svg fra profilmappen
+var ICON_TOOL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABlCAMAAABEIJ5QAAAAP1BMVEUJwpwJwpwJwpwJwpwJwpwJwpwJwpwJwpwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+tpbTAAAAEHRSTlMA/tAusE9vjgAAAAAAAAAA6URebgAABLFJREFUeNrlXOm6qzAIVNb3f+Nrt1OjScxCLHrz79Sefo4MEyDgNN1uISKLqBLBshTviJB5gSivv3jeLMI7mPBrwz9g8L467xZf0oYfhHNqvQFPkUtyFYAplsZXGvCM1yBphqUZVJCx/o9hsuRJmjVa0lXJo4mRFSpYWvTdj6dq7Jr+FG0Z2AOWJkFJ7BpdAe0BS1OgXAHmGrRfllYBZj+ApRJu3i1TUoxefFjm+qVV/+pqI26Bm2dpjcSBd9+1jjzONrDO8xmAk5rO1zBvdaiVkDjgi5jXJvKAs1Mlmk8D/CdxAERLriWMp6szQhfeilBrAekg7eW5c2Ujj6chFzv+wJCj8H7cUgOM6gljf7ARc0t8OaTzclwH3i9ZL1R541aMFy2rluEF0gtjDPajArDK033WMdp7nYFIvhwJPN1yodD/BPctXnS5g4/+QmVgXle++zhZlddmiGMgqyuPg2GxwKcI4Mh7kQoioQ745AyvNgSCySDpcSS/C4PFE96+PD3wy9Ux2ZKSr1HLXfBS7nDBZYcFdqWscJAQOoTcV3c65om3SEMtymzZfJCmCyfqKcGSQtrfhdCy3bbAK2K2KKMGv0LvLTg47PfDarJQ6JXOB4n96lhJrlKaKDIwJXMh9dYcxhYezBniijNSq4VEQw6T+OrxBIM9mPNSrK5MDAaMpr0JgwICePJii6xha8FXav09iWZPQq3PResFyZU/ccekTIHHCLMhyQp9FPYx1/ajm1QlIZTsyD6NTvu0+2SAY/tc+Ez4VoCj/Sfhh/Kr849lyTmAw6YUOR/rKoHRmwNmpUFZeQiYnFBax9UhQkWSzCwRn0FizmRFYplR/3xbWiZHCA4aUi3JA/uEk04LPBYlhpKGVLFMqXmLWE8JLQMlPurPVEvV+uJ53AEQD08ecK/EqQjINEWlA00aUuThFYmjtB04zsN5RGRdANiRuHxQQm2rCJDdENFOiZvnBti4Ehhp4FBDNhUOPk3jp1so9QhXfQV4Wg0dk9/uNrDsK0XE8YZa6YmJpao/N9lVTv1dZxo5YgZ5nrWEXWm6rZNUhRN1A1upeTawGBLFsoI+fVkpDUoMVSVHiqsWdSResP8VLsLLBeyOhRNVReXo42kd59m1T0pB44RuY5Bk4zAmwgluUa1vd40K2jWL4qGIcuQbS7M0VozJ16nW+vFQc1d28n4Ohu40mZTDq8/v+YIHgBId4iqZFhKcrNFuxG/bOxv0gWv3QTTWN1LZdT0n5H7lhRR2vavBMVYZXrHsOI0ixv2bSNC2WQjLVAs6WHxA5MqYDWngTN6HUH1jTkyt/YcjhtTyqrUYlse6bV25qNe86egpusENcduK0Q3uh5tSLeoffWJt6wlIjSE1Pr2C6KlPnvpsQTxuoDZWmutncaPbvqNyHDgivpUIJpM+c9TW+yI+YYrYvKjdGhOUpVxoIVq2A/5NnlYxLtmn0yby1N28RHyKHJrIU7+ftVQP6olNI+eLLbZcw4BmBIsbvZh4dBA3isUtNW4QND3JNc8BbLtM7Vzq+UZL2JZ7zn6HBQykcuaFpfy7lzzAUCp7XDqayu5WpMwKN5/YDyOiW75wPLVtAN2Syv8AR2UuAXzuTY4AAAAASUVORK5CYII="; // tang fra SF Patterns_Tools, brukes i appikonet
+var TAB = { "Utstillere":685504593, "Milepæler":2126445225, "Utsending":1785689464 };
+
+/* ---------- felt og leveranser (samme som i utstillerportalen) ---------- */
+var ITEMS = [
+  {key:"profil", col:"Profil", dl:"profil", kort:"Profil", no:"Profil til nettside og program", en:"Profile for website and programme", fields:["Beskrivelse","Nettside og SoMe"]},
+  {key:"logo", col:"Logo", dl:"profil", kort:"Logo", no:"Logo", en:"Logo", file:true, fields:[]},
+  {key:"bilde", col:"Bilde", dl:"profil", kort:"Bilde", no:"Bilde av dere eller det dere lager", en:"Photo of you or what you make", file:true, fields:[]},
+  {key:"stand", col:"Stand og utstyr", dl:"stand", kort:"Stand", no:"Stand og utstyr", en:"Stand and equipment", fields:["Standstørrelse","Skillevegger","Bord","Stoler","Strømuttak","Strøm, detaljer","Internett","Vann","Andre behov"]},
+  {key:"sikkerhet", col:"Sikkerhet", dl:"stand", kort:"Sikkerhet", no:"Sikkerhet", en:"Safety", fields:["Høy lyd","Mat og drikke","Radiosender","Åpen ild","Annen risiko","Nattlagring"]},
+  {key:"program", col:"Program og mingling", dl:"program", kort:"Program", no:"Program og Maker Mingling", en:"Programme and Maker Mingling", fields:["Innhold på stand","Aktivitetsløype","Oppgave til løypa","Workshop","Antall på Maker Mingling","Presentasjon på mingling","Allergier"]}
+];
+var RISK = ["Høy lyd","Mat og drikke","Radiosender","Åpen ild","Annen risiko","Nattlagring"];
+var NUMS = ["Bord","Stoler","Strømuttak","Antall på Maker Mingling"];
+var LONG = ["Kommentar","Beskrivelse","Nettside og SoMe","Strøm, detaljer","Andre behov","Innhold på stand","Oppgave til løypa","Workshop"];
+var CHOICES = { "Språk":["Norsk","Engelsk"], "Skillevegger":["Ingen skillevegg nødvendig","Lav skillevegg er greit","Ønsker høy skillevegg","Ønsker eget telt"],
+  "Internett":["Nei","Wi-Fi","Kablet"], "Vann":["Nei","Ja"], "Aktivitetsløype":["Ja","Nei","Usikker"], "Presentasjon på mingling":["Nei","Ja"] };
+var CONTACT = ["Utstiller","Kontaktperson","E-post","Telefon","Type","Status","Ansvarlig","Språk","Telt nr","Riggetid","Kommentar"];
+
+var S = { mcp:null, u:[], hdr:[], ms:[], set:{}, setRow:{}, settings:{}, team:[], logg:[], ko:[], loaded:{}, errors:{}, view:"oversikt", open:null, stamp:null,
+  q:"", fStatus:"", fMiss:"", saving:0, savedAt:null, busy:null, lists:{ status:["Skal inviteres","Invitert","Interessert","Bekreftet","Takket nei"], type:[], size:[], team:[] } };
+try { var v0 = localStorage.getItem("skaperfest-view"); if (["oversikt","utstillere","kart","logistikk","milepaeler","logg","oppsett"].indexOf(v0) >= 0) S.view = v0; } catch(e){}
+
+/* ---------- helpers ---------- */
+function h(tag, props, kids){
+  var el = document.createElement(tag);
+  if (props) Object.keys(props).forEach(function(k){
+    var val = props[k];
+    if (val == null || val === false) return;
+    if (k === "text") el.textContent = val;
+    else if (k === "class") el.className = val;
+    else if (k.slice(0,2) === "on") el.addEventListener(k.slice(2), val);
+    else el.setAttribute(k, val === true ? "" : val);
+  });
+  (kids || []).forEach(function(c){ if (c != null && c !== false) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return el;
+}
+function clear(el){ while (el.firstChild) el.removeChild(el.firstChild); }
+function cell(r,i){ return (r && r[i] != null) ? String(r[i]).trim() : ""; }
+function num(s){ if (s === "" || s == null) return null; var n = Number(String(s).replace(/−/g,"-").replace(",",".")); return isFinite(n) ? n : null; }
+function parseDate(s){ var m = String(s||"").match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? new Date(+m[3], +m[2]-1, +m[1]) : null; }
+function dayNum(d){ return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function fmtDate(d, long){ return d ? d.toLocaleDateString("nb-NO", long ? {day:"numeric", month:"long"} : {day:"2-digit", month:"2-digit", year:"numeric"}) : ""; }
+function toast(text){
+  [].forEach.call(document.querySelectorAll(".toast"), function(x){ x.remove(); });
+  var t = h("div",{class:"toast", role:"status", text:text});
+  document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 4200);
+}
+function valuesOf(res){
+  var p = res && res.payload;
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch(e){ p = null; } }
+  if (p && p.content && p.content.values) p = p.content;
+  return (p && Array.isArray(p.values)) ? p.values : [];
+}
+function colLetter(i){ var s = ""; i++; while (i > 0){ var m = (i-1) % 26; s = String.fromCharCode(65+m) + s; i = Math.floor((i-1)/26); } return s; }
+
+
+
+/* ---------- lese arket ---------- */
+function parseU(rows){
+  S.hdr = (rows[0] || []).map(function(x){ return String(x).trim(); });
+  S.u = [];
+  rows.slice(1).forEach(function(r, i){
+    var f = {}; S.hdr.forEach(function(n, k){ if (n) f[n] = cell(r, k); });
+    if (!f["Utstiller"] && !f["E-post"]) return;
+    S.u.push({ row:i + 5, f:f });
+  });
+  if (S.open){ var m = S.u.filter(function(u){ return same(u, S.open); }); S.open = m.filter(function(u){ return u.row === S.open.row; })[0] || m[0] || null; if (!S.open && S.view === "utstiller") S.view = "utstillere"; }
+}
+function same(a, b){ return (b.f["Portal-kode"] && a.f["Portal-kode"] === b.f["Portal-kode"]) || (a.f["Utstiller"] === b.f["Utstiller"] && a.f["E-post"] === b.f["E-post"]); }
+function parseMs(rows){
+  S.ms = [];
+  rows.slice(1).forEach(function(r, i){
+    if (!cell(r,0)) return;
+    S.ms.push({ row:i + 5, name:cell(r,0), m:num(cell(r,1)) || 0, d:num(cell(r,2)) || 0, fristText:cell(r,3), frist:parseDate(cell(r,3)), dager:num(cell(r,4)), status:cell(r,5), ansvarlig:cell(r,6), kommentar:cell(r,7) });
+  });
+}
+function parseOppsett(rows){
+  var L = { status:[], type:[], team:[], size:[] }; S.set = {}; S.setRow = {}; S.team = [];
+  rows.slice(1).forEach(function(r, i){
+    var row = i + 5, k = cell(r,0);
+    if (k){ S.set[k] = cell(r,1); S.setRow[k] = { row:row, help:cell(r,2) }; }
+    if (cell(r,4)) L.status.push(cell(r,4));
+    if (cell(r,5)) L.type.push(cell(r,5));
+    if (cell(r,6)){ L.team.push(cell(r,6)); S.team.push({ row:row, name:cell(r,6) }); }
+    if (cell(r,7)) L.size.push(cell(r,7));
+  });
+  if (!L.status.length) L.status = S.lists.status;
+  S.lists = L;
+  var n = function(k, d){ var x = num(S.set[k]); return x == null ? d : x; };
+  S.settings = { navn:S.set["Arrangement"] || "Trondheim Skaperfest", start:parseDate(S.set["Første festivaldag"]), slutt:parseDate(S.set["Siste festivaldag"]), goal:n("Mål, bekreftede utstillere", 40),
+    active:(S.set["Påminnelser aktive"] || "").toLowerCase() === "ja", before:n("Dager før frist (første påminnelse)", 7), interval:Math.max(1, n("Dager mellom påminnelser etter frist", 5)),
+    sender:S.set["Avsendernavn"] || "Trondheim Skaperfest", portal:S.set["Portal-adresse"] || "", folder:S.set["Drive-mappe for utstillermateriell"] || "" };
+}
+
+/* ---------- utregninger ---------- */
+function T(){ return dayNum(new Date()); }
+function navnOf(u){ return u.f["Utstiller"] || u.f["E-post"]; }
+function bySt(s){ return S.u.filter(function(u){ return u.f["Status"] === s; }); }
+function confirmed(){ return bySt("Bekreftet"); }
+function missing(u){ return ITEMS.filter(function(it){ return !u.f[it.col]; }); }
+function deadlines(){
+  var o = { profil:null, stand:null, program:null };
+  S.ms.forEach(function(m){ var x = m.name.match(/^\s*Frist:\s*(profil|stand|program)/i); if (x && m.frist) o[x[1].toLowerCase()] = m.frist; });
+  return o;
+}
+function isFrist(m){ return /^\s*Frist:\s*(profil|stand|program)/i.test(m.name); }
+function lateItems(u){ var dl = deadlines(); return missing(u).filter(function(it){ var d = dl[it.dl]; return d && dayNum(d) < T(); }); }
+function over(){ return S.settings.start ? dayNum(S.settings.slutt || S.settings.start) < T() : false; }
+function lateMs(){ return S.ms.filter(function(m){ return m.status !== "Ferdig" && m.dager != null && m.dager < 0; }); }
+function followUp(){ return over() ? [] : confirmed().filter(function(u){ return lateItems(u).length; }); }
+function sum(list, c){ return list.reduce(function(a, u){ return a + (num(u.f[c]) || 0); }, 0); }
+function hasMail(u){ return /@/.test(u.f["E-post"] || ""); }
+function canLink(u){ return hasMail(u) && u.f["Utstiller"] && u.f["Status"] !== "Takket nei" && !!S.settings.portal; }
+function canRemind(u){ return canLink(u) && u.f["Status"] === "Bekreftet" && missing(u).length > 0; }
+function linkOf(kode){ return S.settings.portal + "?k=" + kode; }
+function koOf(u){ return S.ko.filter(function(k){ return k.navn === u.f["Utstiller"] && k.epost.toLowerCase() === (u.f["E-post"] || "").toLowerCase(); }); }
+function pending(u){ return koOf(u).some(function(k){ return !k.status; }); }
+function daysText(n){ if (n == null) return ""; if (n === 0) return "i dag"; return n > 0 ? "om " + n + (n === 1 ? " dag" : " dager") : (-n) + (n === -1 ? " dag" : " dager") + " siden"; }
+function offsetLabel(m){
+  if (!m.m && !m.d) return "Festivaldagen";
+  var p = [], d = Math.abs(m.d);
+  if (m.m) p.push(m.m + (m.m === 1 ? " måned" : " mnd"));
+  if (d) p.push(d % 7 === 0 ? (d/7) + (d === 7 ? " uke" : " uker") : d + (d === 1 ? " dag" : " dager"));
+  return p.join(" + ") + (m.d < 0 && !m.m ? " etter" : " før");
+}
+function score(m){ return m.m * 30.44 + m.d; }
+function sortedMs(){ return S.ms.slice().sort(function(a, b){ return a.frist && b.frist ? a.frist - b.frist : score(b) - score(a); }); }
+function statusSel(u, w){
+  var s = u.f["Status"], el = field({ label:"Status for " + navnOf(u), value:s, options:S.lists.status, placeholder:"Ikke satt", w:w || 130,
+    save:function(v){ return saveU(u, "Status", v); }, after:function(){ render(); } });
+  el.classList.add("status-sel"); if (s === "Bekreftet") el.classList.add("st-done"); else if (s === "Interessert" || s === "Invitert") el.classList.add("st-soon"); else if (s === "Takket nei") el.classList.add("st-late");
+  return el;
+}
+function statusPill(s){ return h("span",{class:"pill" + (s === "Bekreftet" ? " done" : s === "Interessert" || s === "Invitert" ? " soon" : ""), text:s || "Ikke satt"}); }
+function tbl(heads, rows, cls){ return h("div",{class:"table-scroll"},[h("table",{class:cls},[h("thead",{},[h("tr",{},heads.map(function(x){ return h("th",{text:x}); }))]), h("tbody",{},rows)])]); }
+function head(eyebrow, title, right){ return h("div",{class:"row"},[h("div",{},[h("div",{class:"eyebrow", text:eyebrow}), h("h1",{text:title})]), right]); }
+function kpi(n, label){ return h("div",{class:"kpi"},[h("b",{text:String(n)}), h("span",{text:label})]); }
+
+/*MAIL*/
+// Samme tekst som emailFor_ i utstillerportalen. Endres den ene, må den andre endres.
+function mailDate(d, en){ return en ? d.getDate() + " " + ["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()] : d.getDate() + ". " + ["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"][d.getMonth()]; }
+function buildMail(f, miss, dl, type, s){
+  var en = f["Språk"] === "Engelsk", navn = f["Utstiller"], ev = s.navn, first = (f["Kontaktperson"] || "").split(" ")[0], alt = !miss.length;
+  var t = en ? {
+    "Velkomst":["Welcome as an exhibitor at " + ev, "We are happy to have " + navn + " as an exhibitor at " + ev + ". You have your own page where you send us what we need, without logging in. You can do it a little at a time. This is what we need:"],
+    "Påminnelse":["Reminder: information for " + ev, "A friendly reminder about the information for " + ev + ". We still need this from " + navn + ":"],
+    "Purring":["We still need information for " + ev, "One or more deadlines for " + ev + " have passed, and we still need this from " + navn + ":"],
+    "Portal-lenke":["Your exhibitor page for " + ev, "Here is the link to the personal page for " + navn + " at " + ev + ". You can use it without logging in. " + (alt ? "We have everything we need, but you can still make changes." : "You can do it a little at a time. This is what we need so far:")]
+  } : {
+    "Velkomst":["Velkommen som utstiller på " + ev, "Så bra at " + navn + " blir med som utstiller på " + ev + ". Dere har fått en egen side der dere sender oss det vi trenger, uten innlogging. Dere kan levere litt om gangen. Dette trenger vi:"],
+    "Påminnelse":["Påminnelse: informasjon til " + ev, "En vennlig påminnelse om informasjonen til " + ev + ". Dette mangler vi fortsatt fra " + navn + ":"],
+    "Purring":["Vi mangler fortsatt informasjon til " + ev, "En eller flere frister for " + ev + " har gått ut, og vi mangler fortsatt dette fra " + navn + ":"],
+    "Portal-lenke":["Deres utstillerside for " + ev, "Her er lenken til den personlige siden for " + navn + " på " + ev + ". Dere bruker den uten innlogging. " + (alt ? "Vi har fått alt vi trenger, men dere kan fortsatt gjøre endringer." : "Dere kan levere litt om gangen. Dette trenger vi foreløpig:")]
+  };
+  var lines = miss.map(function(it){ var d = dl[it.dl]; return "- " + (en ? it.en : it.no) + (d ? (en ? " (deadline " : " (frist ") + mailDate(d, en) + ")" : ""); });
+  var link = f["Portal-kode"] ? s.portal + "?k=" + f["Portal-kode"] : en ? "(personal link, created when the email is sent)" : "(personlig lenke, lages når e-posten sendes)";
+  return { subject:t[type][0], text:(en ? "Hi" : "Hei") + (first ? " " + first : "") + ",\n\n" + t[type][1] + (lines.length ? "\n\n" + lines.join("\n") : "") + "\n\n" + (en ? "Open your page" : "Åpne siden deres") + ": " + link + "\n\n" + (en ? "Best regards" : "Hilsen") + "\n" + s.sender };
+}
+/*END*/
+function mailFor(u, lenke){
+  var type = lenke ? "Portal-lenke" : !u.f["Sist påminnet"] ? "Velkomst" : lateItems(u).length ? "Purring" : "Påminnelse";
+  return buildMail(u.f, missing(u), deadlines(), type, S.settings);
+}
+
+/* ---------- skrive til arket ---------- */
+// Alle endringer går i kø, én om gangen. Før en rad endres, leses den på nytt, slik at riktig utstiller treffes selv om arket er sortert eller endret.
+var chain = Promise.resolve();
+function queue(fn){ var p = chain.then(fn); chain = p.then(function(){}, function(){}); return p; }
+function write(tool, input){
+  input.spreadsheetId = SHEET_ID;
+  return S.mcp.callTool(SHEETS, tool, input).then(function(res){ if (S.mcp.invalidate) S.mcp.invalidate(SHEETS, "get_values").catch(function(){}); return res; });
+}
+function fresh(range, id){ return S.mcp.callTool(SHEETS, "get_values", { spreadsheetId:id || SHEET_ID, range:range }).then(valuesOf); }
+function txt(v){ v = String(v == null ? "" : v).trim(); return v ? "'" + v : ""; }
+function locate(u){
+  return fresh("Utstillere!A4:S1000").then(function(rows){
+    var hd = (rows[0] || []).map(function(x){ return String(x).trim(); }), hits = [];
+    rows.slice(1).forEach(function(r, i){
+      var f = {}; hd.forEach(function(n, k){ if (n) f[n] = cell(r, k); });
+      if ((f["Utstiller"] || f["E-post"]) && same({ f:f }, u)) hits.push({ row:i + 5, f:f, hdr:hd });
+    });
+    var hit = hits.filter(function(x){ return x.row === u.row; })[0] || (hits.length === 1 ? hits[0] : null);
+    if (!hit) throw new Error("utstilleren er endret i arket siden siden ble lastet. Prøv igjen om litt");
+    u.row = hit.row; return hit;
+  });
+}
+function saveU(u, col, v){
+  return queue(function(){
+    return locate(u).then(function(){
+      var k = S.hdr.indexOf(col); if (k < 0) throw new Error("kolonnen " + col + " mangler i arket");
+      var val = NUMS.indexOf(col) >= 0 && num(v) != null ? num(v) : txt(v);
+      return write("update_values", { range:"Utstillere!" + colLetter(k) + u.row, values:[[val]] });
+    }).then(function(){
+      S.u.concat(S.open ? [S.open] : []).forEach(function(x){ if (x !== u && x.row === u.row && same(x, u)) x.f[col] = v; }); // siden kan være lest på nytt imens
+      u.f[col] = v;
+    });
+  });
+}
+function rowsFor(list){ return list.map(function(f){ return S.hdr.slice(0, 44).map(function(n){ return txt(f[n] || ""); }); }); }
+function addU(list){
+  return queue(function(){
+    return fresh("Utstillere!A4:S1000").then(function(rows){
+      var hd = (rows[0] || []).map(function(x){ return String(x).trim(); });
+      if (hd[0] !== "Utstiller" || !S.hdr.length) throw new Error("fant ikke overskriftene i fanen Utstillere");
+      var last = 4, names = {};
+      rows.slice(1).forEach(function(r, i){ if ((r || []).some(function(x){ return String(x).trim(); })) last = i + 5; if (cell(r,0)) names[cell(r,0).toLowerCase()] = 1; });
+      var nye = list.filter(function(f){ var k = f["Utstiller"].toLowerCase(); if (names[k]) return false; names[k] = 1; return true; });
+      if (!nye.length) throw new Error(list.length === 1 ? list[0]["Utstiller"] + " er allerede i listen" : "alle er allerede i listen");
+      var end = last + nye.length;
+      if (end > 1000) throw new Error("fanen Utstillere er full");
+      return write("update_values", { range:"Utstillere!A" + (last + 1) + ":" + colLetter(S.hdr.length - 1) + end, values:rowsFor(nye) }).then(function(){ return nye.length; });
+    });
+  });
+}
+function structural(label, work){
+  if (S.busy){ toast("Vent til forrige endring er ferdig."); return Promise.resolve(false); }
+  S.busy = label + " …"; render(true);
+  return Promise.resolve().then(work).then(function(msg){ S.busy = null; toast(msg || "Ferdig."); return refreshAll().then(function(){ render(true); return true; }); },
+    function(err){ S.busy = null; toast("Arket ble ikke endret: " + (err && err.code ? errDetail(err) : (err && err.message) || String(err))); refreshAll(); render(true); return false; });
+}
+function removeU(u){
+  structural("Fjerner " + navnOf(u), function(){
+    return queue(function(){ return locate(u).then(function(hit){ return write("update_spreadsheet", { requests:[{deleteDimension:{range:{sheetId:TAB.Utstillere, dimension:"ROWS", startIndex:hit.row - 1, endIndex:hit.row}}}] }); }); })
+      .then(function(){ S.open = null; S.view = "utstillere"; return navnOf(u) + " er fjernet. Opplastede filer ligger fortsatt i Drive."; });
+  });
+}
+// Finner milepælen på nytt før den endres.
+function msRow(m){
+  return fresh("Milepæler!A4:H60").then(function(rows){
+    if (cell(rows[m.row - 4], 0) === m.name) return m.row;
+    var hits = []; rows.slice(1).forEach(function(r, i){ if (cell(r,0) === m.name) hits.push(i + 5); });
+    if (hits.length !== 1) throw new Error("milepælene er endret i arket siden siden ble lastet. Prøv igjen om litt");
+    return (m.row = hits[0]);
+  });
+}
+function saveMs(m, L, val){ return queue(function(){ return msRow(m).then(function(row){ return write("update_values", { range:"Milepæler!" + L + row, values:[[val]] }); }); }); }
+function addMs(name, mo, d){
+  structural("Legger til «" + name + "»", function(){
+    return queue(function(){
+      return fresh("Milepæler!A4:H60").then(function(rows){
+        parseMs(rows);
+        if (S.ms.length < 2) throw new Error("fant ikke milepælene");
+        if (S.ms.some(function(x){ return x.name.toLowerCase() === name.toLowerCase(); })) throw new Error("det finnes allerede en milepæl med dette navnet");
+        var s = score({ m:mo, d:d }), after = S.ms[0]; // settes alltid inn under en eksisterende rad, så formatering og formler følger med
+        S.ms.forEach(function(x){ if (score(x) >= s) after = x; });
+        var row = after.row + 1;
+        return write("update_spreadsheet", { requests:[{insertDimension:{range:{sheetId:TAB["Milepæler"], dimension:"ROWS", startIndex:row - 1, endIndex:row}, inheritFromBefore:true}}] }).then(function(){
+          return write("update_values", { range:"Milepæler!A" + row + ":F" + row, values:[[txt(name), mo, d, '=IF(OR(Oppsett!$B$6="";A' + row + '="");"";EDATE(Oppsett!$B$6;-B' + row + ')-C' + row + ')', '=IF(D' + row + '="";"";D' + row + '-TODAY())', "Ikke startet"]] });
+        });
+      });
+    }).then(function(){ return "«" + name + "» er lagt til."; });
+  });
+}
+function removeMs(m){
+  structural("Fjerner «" + m.name + "»", function(){
+    return queue(function(){ return msRow(m).then(function(row){ return write("update_spreadsheet", { requests:[{deleteDimension:{range:{sheetId:TAB["Milepæler"], dimension:"ROWS", startIndex:row - 1, endIndex:row}}}] }); }); })
+      .then(function(){ return "«" + m.name + "» er fjernet."; });
+  });
+}
+function setSaveState(){
+  var el = document.getElementById("save-state"); if (!el) return;
+  el.className = "save-state" + (S.saving ? " busy" : "");
+  el.textContent = S.saving ? "Lagrer i arket …" : S.savedAt ? "Lagret i arket " + new Date(S.savedAt).toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"}) : "Endringer lagres i arket med en gang";
+}
+// Felt som lagrer når verdien endres. o.save(v) gir et løfte. o.check(v) gir en feiltekst eller null.
+function field(o){
+  var el, prev = o.value == null ? "" : String(o.value);
+  if (o.options){
+    var opts = o.options.slice(); if (prev && opts.indexOf(prev) < 0) opts.unshift(prev);
+    el = h("select",{}, [h("option",{value:"", text:o.placeholder || "Velg"})].concat(opts.map(function(x){ return h("option",{value:x, text:x, selected: x === prev ? true : null}); })));
+  } else {
+    el = o.long ? h("textarea",{rows:"3", placeholder:o.placeholder}) : h("input",{type:o.type || "text", placeholder:o.placeholder, autocomplete:"off", inputmode:o.type === "number" ? "numeric" : null});
+    el.value = prev;
+  }
+  el.setAttribute("aria-label", o.label);
+  if (o.w) el.style.minWidth = o.w + "px";
+  el.addEventListener("change", function(){
+    var v = el.value.trim(); if (v === prev) return;
+    var bad = o.check && o.check(v);
+    if (bad){ el.value = prev; toast(bad); return; }
+    var old = prev; prev = v;
+    el.classList.remove("saved"); el.classList.add("saving"); S.saving++; setSaveState();
+    o.save(v).then(function(){
+      S.saving--; S.savedAt = Date.now(); setSaveState(); el.classList.remove("saving"); el.classList.add("saved"); setTimeout(function(){ el.classList.remove("saved"); }, 1500);
+      if (o.after) o.after(v); else if (S.deferred && !editing()) render();
+    }, function(err){
+      S.saving--; setSaveState(); el.classList.remove("saving"); prev = old; el.value = old;
+      toast("Kunne ikke lagre " + o.label.toLowerCase() + ": " + (err && err.code ? errText(err) : (err && err.message) || "ukjent feil"));
+    });
+  });
+  return el;
+}
+function removeBtn(label, question, locked, action){
+  if (locked) return h("button",{type:"button", class:"btn ghost small", disabled:true, title:locked, "aria-label":label + ": " + locked, text:label});
+  var armed = false, t = null, b = h("button",{type:"button", class:"btn ghost small", disabled: S.busy ? true : null, text:label});
+  var reset = function(){ armed = false; b.textContent = label; b.style.borderColor = b.style.color = ""; };
+  b.addEventListener("click", function(){
+    if (!armed){ armed = true; b.textContent = "Bekreft"; b.style.borderColor = b.style.color = "var(--late)"; toast(question + " Trykk Bekreft for å fjerne."); t = setTimeout(reset, 5000); return; }
+    clearTimeout(t); reset(); action();
+  });
+  return b;
+}
+
+/* ---------- ny informasjon fra portalen ---------- */
+// Portalen skriver «logo 16.12 13:45:10, stand …» i kolonnen «Ny informasjon». Merket fjernes når noen har sett leveransen.
+var NEWS = "Ny informasjon", CLEARED = {}, JUST = {}, seenIO = null;
+function newsId(u, raw){ return (u.f["Portal-kode"] || navnOf(u)) + "|" + raw; }
+function splitNews(v){ return String(v || "").split(",").map(function(x){ return x.trim(); }).filter(Boolean); }
+function newsOf(u){
+  var o = {}; splitNews(u.f[NEWS]).forEach(function(raw){ var m = raw.match(/^(\w+) (\d\d\.\d\d) (\d\d:\d\d)/); if (m && !CLEARED[newsId(u, raw)] && ITEMS.some(function(i){ return i.key === m[1]; })) o[m[1]] = { raw:raw, when:m[2] + " kl. " + m[3] }; });
+  return o;
+}
+function hasNews(u){ return Object.keys(newsOf(u)).length > 0; }
+function dot(){ return h("span",{class:"dot", "aria-hidden":"true"}); }
+function markSeen(u, key){
+  var n = newsOf(u)[key]; if (!n) return;
+  var id = newsId(u, n.raw); CLEARED[id] = 1; JUST[key] = n;
+  var t = document.querySelector('[data-item="' + key + '"] .news-tag'); if (t) t.classList.add("seen");
+  renderSide();
+  // Cellen leses på nytt, og bare akkurat dette merket fjernes. En nyere levering beholder prikken sin.
+  queue(function(){ return locate(u).then(function(){
+    var k = S.hdr.indexOf(NEWS), at = "Utstillere!" + colLetter(k) + u.row;
+    return fresh(at + ":" + colLetter(k) + u.row).then(function(rows){
+      var now = splitNews(cell(rows[0], 0)), rest = now.filter(function(x){ return x !== n.raw; });
+      if (rest.length < now.length) return write("update_values", { range:at, values:[[txt(rest.join(", "))]] });
+    });
+  }); }).catch(function(err){
+    delete CLEARED[id]; delete JUST[key]; toast("Prikken kunne ikke fjernes i arket: " + (err && err.code ? errText(err) : (err && err.message) || "ukjent feil")); render();
+  });
+}
+// En del regnes som sett når den har vært på skjermen i to sekunder.
+function watchSeen(u){
+  if (seenIO) seenIO.disconnect(); seenIO = null; if (!window.IntersectionObserver) return;
+  var t = {}; seenIO = new IntersectionObserver(function(es){ es.forEach(function(e){
+    var key = e.target.getAttribute("data-item"), vh = e.rootBounds ? e.rootBounds.height : window.innerHeight;
+    clearTimeout(t[key]);
+    if (e.isIntersecting && (e.intersectionRatio >= 0.6 || e.intersectionRect.height >= vh / 2)) t[key] = setTimeout(function(){ if (e.target.isConnected && document.visibilityState === "visible") markSeen(u, key); }, 2000);
+  }); }, { threshold:[0, .2, .4, .6, .8, 1] });
+  Object.keys(newsOf(u)).forEach(function(key){ var el = document.querySelector('[data-item="' + key + '"]'); if (el) seenIO.observe(el); });
+}
+
+/* ---------- meny ---------- */
+function renderSide(){
+  var el = document.getElementById("side"); clear(el);
+  el.appendChild(h("div",{class:"brand"},[h("img",{src:LOGO, alt:"Skaperfest Trondheim"})]));
+  var nav = function(id, label, count){
+    var on = S.view === id || (id === "utstillere" && S.view === "utstiller");
+    return h("button",{type:"button", class:"nav", "aria-current": on ? "page" : null, onclick:function(){ go(id); }},[h("span",{},[label, id === "utstillere" && S.u.some(hasNews) ? dot() : null, id === "utstillere" && S.u.some(hasNews) ? h("span",{class:"sr", text:" (ny informasjon)"}) : null]), count ? h("span",{class:"cnt", text:String(count)}) : null]);
+  };
+  el.appendChild(nav("oversikt","Oversikt"));
+  el.appendChild(nav("utstillere","Utstillere", followUp().length));
+  el.appendChild(nav("kart","Kart"));
+  el.appendChild(nav("logistikk","Logistikk"));
+  el.appendChild(nav("milepaeler","Milepæler", lateMs().length));
+  el.appendChild(nav("logg","Purrelogg"));
+  el.appendChild(nav("oppsett","Oppsett"));
+  var foot = h("div",{class:"side-foot"},[
+    h("a",{href:SHEET_URL, target:"_blank", rel:"noopener", text:"Åpne styringsarket"}),
+    h("span",{text: S.stamp ? "Oppdatert " + new Date(S.stamp).toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"}) : S.noMcp ? "Ikke koblet til arket" : "Henter data …"}),
+    S.loaded.oppsett ? h("span",{text:"Automatiske påminnelser: " + (S.settings.active ? "på" : "av")}) : null
+  ]);
+  if (INSTALL.state) foot.appendChild(INSTALL.button());
+  el.appendChild(foot);
+}
+function go(id){ JUST = {}; S.view = id; try { if (id !== "utstiller") localStorage.setItem("skaperfest-view", id); } catch(e){} render(true); window.scrollTo(0,0); }
+function openU(u, key){
+  S.open = u; go("utstiller"); if (!key) return;
+  var el = document.querySelector('[data-item="' + key + '"]'); if (el) el.scrollIntoView({ block:"start" }); markSeen(u, key);
+}
+function waiting(main, keys){
+  if (keys.every(function(k){ return S.loaded[k]; })) return false;
+  main.appendChild(h("div",{class:"panel muted", text: S.noMcp ? "Data fra styringsarket vises her når appen er koblet til Google Sheets." : "Henter data fra styringsarket …"})); return true;
+}
+
+/* ---------- oversikt ---------- */
+function viewOversikt(main){
+  var s = S.settings, left = s.start ? dayNum(s.start) - T() : null;
+  main.appendChild(h("section",{class:"hero"},[
+    h("div",{class:"eyebrow", text: s.start ? fmtDate(s.start, true) + (s.slutt ? " til " + fmtDate(s.slutt, true) : "") + " " + s.start.getFullYear() : "Dato ikke satt"}),
+    h("h1",{text:s.navn || "Trondheim Skaperfest"}),
+    left == null ? null : h("div",{class:"days"},[h("span",{class:"big", text: left > 0 ? String(left) : left === 0 ? "I dag" : "Gjennomført"}), left > 0 ? h("span",{text: left === 1 ? "dag igjen" : "dager igjen"}) : null])
+  ]));
+  if (waiting(main, ["u","ms","oppsett"])) return;
+  if (!s.start) main.appendChild(h("div",{class:"notice"},[h("span",{style:"flex:1 1 260px", text:"Festivaldatoene er ikke satt. Da regnes ingen frister ut, og automatiske e-poster sendes ikke."}), h("button",{type:"button", class:"btn small", text:"Sett datoer", onclick:function(){ go("oppsett"); }})]));
+
+  var c = confirmed(), got = 0; c.forEach(function(u){ got += ITEMS.length - missing(u).length; });
+  var tot = c.length * ITEMS.length, pct = s.goal ? Math.min(100, Math.round(100 * c.length / s.goal)) : 0;
+  main.appendChild(h("div",{class:"split"},[
+    h("section",{class:"panel"},[h("h2",{text:"Utstillere"}),
+      h("div",{class:"kpis", style:"margin:12px 0"},[kpi(c.length + "/" + s.goal, "bekreftet")].concat(["Interessert","Invitert","Skal inviteres","Takket nei"].map(function(x){ return kpi(bySt(x).length, x.toLowerCase()); }))),
+      h("div",{class:"bar"},[h("i",{style:"width:" + pct + "%"})]),
+      h("div",{class:"acts", style:"margin-top:14px"},[h("button",{type:"button", class:"btn ghost small", text:"Se alle utstillere", onclick:function(){ S.fStatus = S.fMiss = S.q = ""; go("utstillere"); }})])]),
+    h("section",{class:"panel"},[h("h2",{text:"Levert i portalen"}),
+      h("p",{class:"hint", text: tot ? got + " av " + tot + " leveranser fra bekreftede utstillere" : "Vises når de første utstillerne er bekreftet"}),
+      h("div",{style:"display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center"}, [].concat.apply([], ITEMS.map(function(it){
+        var n = c.filter(function(u){ return u.f[it.col]; }).length;
+        return [h("span",{text:it.kort}), h("div",{class:"bar"},[h("i",{style:"width:" + (c.length ? Math.round(100*n/c.length) : 0) + "%"})]), h("span",{class:"muted", text:n + "/" + c.length})];
+      })))])
+  ]));
+
+  var rows = followUp().filter(hasMail).map(function(u){ return h("tr",{},[h("td",{},[nameBtn(u)]), h("td",{text:"Mangler " + lateItems(u).map(function(i){ return i.kort.toLowerCase(); }).join(", ")}), h("td",{text:u.f["Sist påminnet"] ? "Påminnet " + u.f["Sist påminnet"] : "Aldri påminnet"}), h("td",{},[remindBtn(u)])]); })
+    .concat(over() ? [] : c.filter(function(u){ return !hasMail(u); }).map(function(u){ return h("tr",{},[h("td",{},[nameBtn(u)]), h("td",{text:"E-postadresse mangler"}), h("td"), h("td",{},[h("button",{type:"button", class:"btn ghost small", text:"Legg inn", onclick:function(){ openU(u); }})])]); }))
+    .concat(lateMs().map(function(m){ return h("tr",{},[h("td",{},[h("b",{text:m.name})]), h("td",{text:"Milepæl, " + (m.ansvarlig || "ingen ansvarlig")}), h("td",{text:"Frist " + m.fristText}), h("td",{},[h("button",{type:"button", class:"btn ghost small", text:"Åpne", onclick:function(){ go("milepaeler"); }})])]); }));
+  main.appendChild(h("section",{class:"panel"},[h("div",{class:"row"},[h("h2",{text:"Må følges opp"}), h("span",{class:"muted", text: rows.length ? String(rows.length) + (rows.length === 1 ? " sak" : " saker") : ""})]),
+    rows.length ? tbl(["Hva","Årsak","Sist påminnet / frist",""], rows) : h("p",{class:"muted", text:"Ingenting på overtid."})]));
+
+  var next = sortedMs().filter(function(m){ return m.status !== "Ferdig" && !(m.dager < 0); }).slice(0, 5);
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Neste milepæler"}),
+    tbl(["Milepæl","Frist","","Ansvarlig"], next.map(function(m){ return h("tr",{},[h("td",{},[h("b",{text:m.name})]), h("td",{class:"ro", text:m.fristText || offsetLabel(m)}), h("td",{class:"muted", text:daysText(m.dager)}), h("td",{text:m.ansvarlig || "Ikke satt"})]); }))]));
+}
+function nameBtn(u){ return h("button",{type:"button", class:"link", text:navnOf(u), onclick:function(){ openU(u); }}); }
+function remindBtn(u){ return pending(u) ? h("span",{class:"pill soon", text:"Sendes om litt"}) : canRemind(u) ? h("button",{type:"button", class:"btn small", text:"Send påminnelse", onclick:function(){ openSend([u]); }}) : null; }
+function linkBtn(u){ return !pending(u) && canLink(u) ? h("button",{type:"button", class:"btn ghost small", text:"Send portal-lenke", onclick:function(){ openSend([u], true); }}) : null; }
+function failPill(u){ var k = koOf(u), l = k[k.length - 1]; return l && /^(Feilet|Sender)/.test(l.status) ? h("span",{class:"pill late", title:l.status, text:/^Feilet/.test(l.status) ? "Siste utsending feilet" : "Utsending ikke bekreftet"}) : null; }
+
+/* ---------- utstillere ---------- */
+function viewUtstillere(main){
+  var need = confirmed().filter(function(u){ return canRemind(u) && !pending(u); });
+  main.appendChild(head("Utstillere", S.loaded.u ? S.u.length + (S.u.length === 1 ? " utstiller" : " utstillere") + " i listen" : "Utstillere", h("div",{class:"acts"},[
+    h("button",{type:"button", class:"btn ghost", disabled: S.mcp && S.loaded.u && !S.busy ? null : true, text:"Hent fra databasen", onclick:openImport}),
+    h("button",{type:"button", class:"btn ghost", disabled: S.mcp && S.loaded.u && !S.busy ? null : true, text:"Legg til utstiller", onclick:openAdd}),
+    h("button",{type:"button", class:"btn", disabled: need.length ? null : true, text:"Påminn alle som mangler noe (" + need.length + ")", onclick:function(){ openSend(need); }})])));
+  if (S.busy) main.appendChild(h("div",{class:"notice"},[h("span",{text:S.busy})]));
+  if (waiting(main, ["u","oppsett"])) return;
+  var body = h("div"), q = h("input",{type:"search", placeholder:"Søk på navn, kontakt eller e-post", "aria-label":"Søk", style:"flex:1 1 220px"}); q.value = S.q;
+  var opt = function(list, cur, all){ return [h("option",{value:"", text:all})].concat(list.map(function(x){ return h("option",{value:x, text:x, selected: x === cur ? true : null}); })); };
+  var miss = h("select",{"aria-label":"Filtrer på leveranse"}, opt(ITEMS.map(function(i){ return i.kort; }), S.fMiss, "Alle leveranser")); [].slice.call(miss.options, 1).forEach(function(o){ o.textContent = "Mangler " + o.value.toLowerCase(); });
+  var seg = h("div",{class:"seg", role:"group", "aria-label":"Filtrer på status"});
+  var drawSeg = function(){ clear(seg); [""].concat(S.lists.status).forEach(function(x){ seg.appendChild(h("button",{type:"button", "aria-pressed":String(S.fStatus === x), text:(x || "Alle") + " " + (x ? bySt(x).length : S.u.length), onclick:function(){ S.fStatus = x; draw(); }})); }); };
+  var draw = function(){
+    drawSeg(); clear(body);
+    var it = ITEMS.filter(function(i){ return i.kort === S.fMiss; })[0], s = S.q.toLowerCase();
+    var list = S.u.filter(function(u){ return (!S.fStatus || u.f["Status"] === S.fStatus) && (!it || !u.f[it.col]) && (!s || (navnOf(u) + " " + u.f["Kontaktperson"] + " " + u.f["E-post"]).toLowerCase().indexOf(s) >= 0); })
+      .sort(function(a, b){ return navnOf(a).localeCompare(navnOf(b), "nb"); });
+    var dl = deadlines();
+    if (!list.length){ body.appendChild(h("p",{class:"muted", text: S.u.length ? "Ingen utstillere passer med filteret." : "Listen er tom. Hent utstillere fra databasen, eller legg til en ny."})); return; }
+    body.appendChild(tbl(["Utstiller","Status","Telt nr"].concat(ITEMS.map(function(i){ return i.kort; }), ["Sist e-post",""]), list.map(function(u){
+      var conf = u.f["Status"] === "Bekreftet", ny = newsOf(u);
+      return h("tr",{class: u.f["Status"] === "Takket nei" ? "dim" : null},[h("td",{},[nameBtn(u), h("span",{class:"sub", text:[u.f["Kontaktperson"], u.f["E-post"] || "E-post mangler"].filter(Boolean).join(", ")})]), h("td",{},[statusSel(u)]), h("td",{},[tentField(u, 76)])]
+        .concat(ITEMS.map(function(i){ var v = u.f[i.col], d = dl[i.dl], late = conf && !v && d && dayNum(d) < T(), shown = v ? (/^Levert/.test(v) ? "✓ " + v.replace("Levert ", "") : v) : conf ? "Mangler" : "–";
+          if (ny[i.key]) return h("td",{class: v ? "cell-ok" : "cell-miss"},[h("button",{type:"button", class:"news", title:i.no + ": ny informasjon " + ny[i.key].when, "aria-label":i.no + ", ny informasjon " + ny[i.key].when, onclick:function(){ openU(u, i.key); }},[shown, dot()])]);
+          return h("td",{class: v ? "cell-ok" : late ? "cell-miss" : "cell-wait", title: i.no + ": " + (v || (d ? "frist " + fmtDate(d, true) : "mangler")), text:shown}); }))
+        .concat([h("td",{class:"muted ro", text:u.f["Sist påminnet"] || "Aldri"}), h("td",{},[h("div",{class:"acts", style:"flex-wrap:nowrap"},[remindBtn(u), linkBtn(u), failPill(u)])])]));
+    })));
+  };
+  q.addEventListener("input", function(){ S.q = q.value.trim(); draw(); });
+  miss.addEventListener("change", function(){ S.fMiss = miss.value; draw(); });
+  draw();
+  main.appendChild(seg);
+  main.appendChild(h("section",{class:"panel"},[h("div",{style:"display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"},[q, miss]), body]));
+}
+
+function viewUtstiller(main){
+  var u = S.open; if (!u){ go("utstillere"); return; }
+  main.appendChild(h("div",{},[h("button",{type:"button", class:"btn ghost small", text:"Tilbake til listen", onclick:function(){ go("utstillere"); }})]));
+  main.appendChild(head(u.f["Type"] || "Utstiller", navnOf(u), h("div",{style:"text-align:right"},[h("label",{class:"status-head"},["Status", statusSel(u, 160)]), h("div",{id:"save-state", class:"save-state"})])));
+  if (S.busy) main.appendChild(h("div",{class:"notice"},[h("span",{text:S.busy})]));
+  var grid = function(cols){ return h("div",{class:"fgrid"}, cols.map(function(c){ return h("label",{class: LONG.indexOf(c) >= 0 ? "wide" : null},[c, uField(u, c)]); })); };
+  var mail = [remindBtn(u), linkBtn(u),
+    S.settings.portal && u.f["Status"] !== "Takket nei" ? h("button",{type:"button", class:"btn ghost small", text:"Kopier portal-lenke", onclick:function(){ copyLink(u); }}) : null, failPill(u)];
+  main.appendChild(h("section",{class:"panel"},[h("div",{class:"row"},[h("h2",{text:"Kontakt og plass"}), h("div",{class:"acts"}, mail)]),
+    h("p",{class:"hint", text:(u.f["Sist påminnet"] ? "Siste e-post ble sendt " + u.f["Sist påminnet"] + ". " : "Det er ikke sendt noen e-post ennå. ") + "Telt nr og riggetid vises for utstilleren i portalen. Kommentar er bare for dere."}), grid(CONTACT.filter(function(c){ return c !== "Status"; }))]));
+  var dl = deadlines(), ny = newsOf(u);
+  ITEMS.forEach(function(it){
+    var tag = ny[it.key] || JUST[it.key], v = u.f[it.col], d = dl[it.dl], now = new Date(), lev = "Levert " + ("0" + now.getDate()).slice(-2) + "." + ("0" + (now.getMonth() + 1)).slice(-2);
+    var st = it.file && /^Levert/.test(v) ? h("span",{class:"pill done", text:v})
+      : h("label",{},["Leveranse", field({ label:it.no, value:v, options:[lev, "Ikke aktuelt"], placeholder:"Mangler", save:function(x){ return saveU(u, it.col, x); }, after:function(){ render(); } })]);
+    main.appendChild(h("section",{class:"panel", "data-item":it.key},[h("div",{class:"row", style:"margin-bottom:8px"},[h("div",{},[h("h2",{text:it.no}), h("div",{class:"muted", text: d ? "Frist " + fmtDate(d, true) : "Ingen frist ennå"}), tag ? h("div",{class:"news-tag" + (ny[it.key] ? "" : " seen")},[dot(), "Ny informasjon " + tag.when]) : null]), st]),
+      it.fields.length ? grid(it.fields) : h("p",{class:"hint", text: /^Levert/.test(v) ? "Filen ligger i Drive. Lenken står i cellen i styringsarket." : "Utstilleren laster opp filen i portalen. Har dere fått den på annen måte, velg Levert."}),
+      it.file && S.settings.folder ? h("a",{href:"https://drive.google.com/drive/folders/" + encodeURIComponent(S.settings.folder), target:"_blank", rel:"noopener", text:"Åpne mappen i Drive"}) : null]));
+  });
+  main.appendChild(h("div",{},[removeBtn("Fjern utstilleren", "Fjern " + navnOf(u) + " og alt som er fylt inn? Har de takket nei, er det bedre å endre statusen.", null, function(){ removeU(u); })]));
+  setSaveState(); watchSeen(u);
+}
+function uField(u, c){
+  if (c === "Telt nr") return tentField(u);
+  var L = S.lists, o = { label:c, value:u.f[c], save:function(v){ return saveU(u, c, v); }, after: ["Utstiller","Status","E-post","Type"].indexOf(c) >= 0 ? function(){ render(); } : null };
+  o.options = c === "Status" ? L.status : c === "Type" ? L.type : c === "Ansvarlig" ? L.team : c === "Standstørrelse" ? L.size : CHOICES[c];
+  if (LONG.indexOf(c) >= 0) o.long = true;
+  if (c === "E-post"){ o.type = "email"; o.check = function(v){ return v && !/^\S+@\S+\.\S+$/.test(v) ? "Skriv én gyldig e-postadresse." : null; }; }
+  if (c === "Utstiller") o.check = function(v){ return !v ? "Utstilleren må ha et navn." : S.u.some(function(x){ return x !== u && x.row !== u.row && x.f["Utstiller"].toLowerCase() === v.toLowerCase(); }) ? "Det finnes allerede en utstiller med dette navnet." : null; };
+  if (NUMS.indexOf(c) >= 0){ o.type = "number"; o.check = function(v){ return v && !/^\d+$/.test(v) ? "Skriv et helt tall." : null; }; }
+  if (RISK.indexOf(c) >= 0) o.placeholder = "Nei, eller Ja: hva det gjelder";
+  return field(o);
+}
+function copyLink(u){
+  if (u.f["Portal-kode"]) return copy(linkOf(u.f["Portal-kode"]));
+  queue(function(){ return locate(u).then(function(hit){
+    if (hit.f["Portal-kode"]) return hit.f["Portal-kode"];
+    var a = new Uint8Array(10); crypto.getRandomValues(a);
+    var kode = [].map.call(a, function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
+    return write("update_values", { range:"Utstillere!" + colLetter(hit.hdr.indexOf("Portal-kode")) + hit.row, values:[[txt(kode)]] }).then(function(){ return kode; });
+  }); }).then(function(kode){ u.f["Portal-kode"] = kode; copy(linkOf(kode)); }, function(err){ toast("Kunne ikke lage lenken: " + (err.code ? errText(err) : err.message)); });
+}
+
+/* ---------- dialoger ---------- */
+function dialog(label, kids){
+  var layer = document.getElementById("layer"); S.onClose = null; clear(layer);
+  layer.appendChild(h("div",{class:"sheet-bg", onclick:function(e){ if (e.target === e.currentTarget) closeDialog(); }},[h("div",{class:"sheet", role:"dialog", "aria-modal":"true", "aria-label":label}, kids)]));
+}
+function closeDialog(){ var f = S.onClose; S.onClose = null; clear(document.getElementById("layer")); if (f) f(); }
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDialog(); });
+function openAdd(){
+  var f = {}, inp = function(c, type){ f[c] = h("input",{type:type || "text", autocomplete:"off"}); return h("label",{},[c, f[c]]); };
+  var sel = function(c, list, cur){ f[c] = h("select",{}, (cur ? [] : [h("option",{value:"", text:"Velg"})]).concat(list.map(function(x){ return h("option",{value:x, text:x, selected: x === cur ? true : null}); }))); return h("label",{},[c, f[c]]); };
+  var msg = h("div",{class:"cell-miss", role:"alert"});
+  dialog("Legg til utstiller",[h("h2",{text:"Legg til utstiller"}), h("form",{style:"display:contents", novalidate:true, onsubmit:function(e){
+    e.preventDefault(); var d = {}; Object.keys(f).forEach(function(k){ d[k] = f[k].value.trim(); });
+    if (!d["Utstiller"]){ msg.textContent = "Skriv navnet på utstilleren."; f["Utstiller"].focus(); return; }
+    if (d["E-post"] && !/^\S+@\S+\.\S+$/.test(d["E-post"])){ msg.textContent = "Skriv én gyldig e-postadresse."; f["E-post"].focus(); return; }
+    if (S.u.some(function(x){ return x.f["Utstiller"].toLowerCase() === d["Utstiller"].toLowerCase(); })){ msg.textContent = d["Utstiller"] + " er allerede i listen."; return; }
+    closeDialog(); structural("Legger til " + d["Utstiller"], function(){ return addU([d]).then(function(){ return d["Utstiller"] + " er lagt til."; }); });
+  }},[h("div",{class:"fgrid"},[inp("Utstiller"), inp("Kontaktperson"), inp("E-post","email"), inp("Telefon","tel"), sel("Type", S.lists.type), sel("Status", S.lists.status, "Skal inviteres"), sel("Ansvarlig", S.lists.team), sel("Språk", CHOICES["Språk"], "Norsk")]), msg,
+    h("div",{class:"acts"},[h("button",{type:"submit", class:"btn", text:"Legg til"}), h("button",{type:"button", class:"btn ghost", text:"Avbryt", onclick:closeDialog})])])]);
+  f["Utstiller"].focus();
+}
+// Leser den felles utstillerdatabasen. Skriver aldri til den.
+function openImport(){
+  var box = h("div",{class:"muted", text:"Henter utstillerdatabasen …"});
+  dialog("Hent fra databasen",[h("h2",{text:"Hent fra utstillerdatabasen"}), box, h("div",{class:"acts"},[h("button",{type:"button", class:"btn ghost", text:"Avbryt", onclick:closeDialog})])]);
+  fresh("Potensielle utstillere!A3:W1000", DB_ID).then(function(rows){
+    var hd = (rows[0] || []).map(function(x){ return String(x).replace(/\s+/g," ").replace(/- /g,"-").trim().toUpperCase(); });
+    var c = function(r, n){ var k = hd.indexOf(n); return k < 0 ? "" : cell(r, k); };
+    if (hd.indexOf("OFFISIELT NAVN") < 0) throw new Error("fant ikke kolonnen OFFISIELT NAVN i databasen");
+    var have = {}; S.u.forEach(function(u){ have[u.f["Utstiller"].toLowerCase()] = 1; if (u.f["E-post"]) have[u.f["E-post"].toLowerCase()] = 1; });
+    var seen = {}, all = rows.slice(1).map(function(r){
+      var mail = (c(r,"KONTAKT-EMAIL").match(/[^\s,;<>]+@[^\s,;<>]+\.[^\s,;<>]+/) || [""])[0], type = c(r,"KATEGORI-TYPE ORG");
+      return { navn:c(r,"OFFISIELT NAVN"), d26:c(r,"DELTAKELSE 2026?"), aar:c(r,"ÅR-DELTATT"), f:{ "Utstiller":c(r,"OFFISIELT NAVN"), "Kontaktperson":c(r,"KONTAKT-PERSON"), "E-post":mail, "Telefon":c(r,"KONTAKT-TLF"), "Type":S.lists.type.indexOf(type) >= 0 ? type : "", "Status":"Skal inviteres", "Språk":"Norsk", "Nettside og SoMe":c(r,"WWW") } };
+    }).filter(function(x){ var k = x.navn.toLowerCase(); if (!k || seen[k]) return false; seen[k] = 1; return !have[k] && !(x.f["E-post"] && have[x.f["E-post"].toLowerCase()]); });
+    var pick = {}, only = all.some(function(x){ return x.d26 === "Deltok"; });
+    var q = h("input",{type:"search", placeholder:"Søk på navn", "aria-label":"Søk i databasen", style:"flex:1 1 180px"}), cb = h("input",{type:"checkbox", checked:only});
+    var list = h("div",{class:"picklist"}), btn = h("button",{type:"button", class:"btn"}), mark = h("button",{type:"button", class:"btn ghost small"});
+    var vis = function(){ var s = q.value.trim().toLowerCase(); return all.filter(function(x){ return (!cb.checked || x.d26 === "Deltok") && (!s || x.navn.toLowerCase().indexOf(s) >= 0); }); };
+    var upd = function(){ var n = Object.keys(pick).length, w = vis(); btn.textContent = "Legg til " + n + " valgte"; btn.disabled = !n; mark.textContent = "Velg alle " + w.length + " som vises"; mark.disabled = !w.length; };
+    var draw = function(){ clear(list); vis().forEach(function(x){
+      var b = h("input",{type:"checkbox", checked: pick[x.navn] ? true : null}); b.addEventListener("change", function(){ if (b.checked) pick[x.navn] = x; else delete pick[x.navn]; upd(); });
+      list.appendChild(h("label",{class:"pick"},[b, h("span",{},[h("b",{text:x.navn}), h("span",{class:"sub", text:[x.f["E-post"] || "E-post mangler", x.aar ? "deltatt " + x.aar : ""].filter(Boolean).join(", ")})])])); });
+      if (!list.firstChild) list.appendChild(h("p",{class:"muted", text:"Ingen flere å hente her."})); upd(); };
+    q.addEventListener("input", draw); cb.addEventListener("change", draw);
+    mark.addEventListener("click", function(){ vis().forEach(function(x){ pick[x.navn] = x; }); draw(); });
+    btn.addEventListener("click", function(){ var l = Object.keys(pick).map(function(k){ return pick[k].f; }); closeDialog(); structural("Legger til " + l.length + " utstillere", function(){ return addU(l).then(function(n){ return n + (n === 1 ? " utstiller" : " utstillere") + " er lagt til med status Skal inviteres."; }); }); });
+    if (!document.contains(box)) return;
+    draw();
+    dialog("Hent fra databasen",[h("h2",{text:"Hent fra utstillerdatabasen"}), h("p",{class:"hint", style:"margin:0", text:"De som allerede er i listen, vises ikke. Ingen får e-post av at de legges til, og databasen endres ikke."}),
+      h("div",{style:"display:flex;flex-wrap:wrap;gap:10px;align-items:center"},[q, h("label",{class:"inline"},[cb, "Bare de som deltok i 2026"]), mark]), list,
+      h("div",{class:"acts"},[btn, h("button",{type:"button", class:"btn ghost", text:"Avbryt", onclick:closeDialog})])]);
+  }).catch(function(err){ box.className = "cell-miss"; box.textContent = "Kunne ikke hente databasen: " + (err && err.code ? errDetail(err) : err.message); });
+}
+function openSend(list, lenke){
+  if (!S.settings.portal){ toast("Portal-adressen mangler i Oppsett."); return; }
+  var l = list.filter(function(u){ return (lenke ? canLink(u) : canRemind(u)) && !pending(u); });
+  if (!l.length){ toast("E-posten er allerede bestilt og sendes om et øyeblikk."); return; }
+  var m = mailFor(l[0], lenke), status = h("div",{role:"alert"}), one = l.length === 1;
+  var btn = h("button",{type:"button", class:"btn", text: lenke ? "Send lenken" : one ? "Send påminnelsen" : "Send " + l.length + " påminnelser"});
+  btn.addEventListener("click", function(){
+    btn.disabled = true; status.className = "muted"; status.textContent = "Bestiller utsending …";
+    var n = new Date(), p = function(x){ return ("0" + x).slice(-2); }, stamp = p(n.getDate()) + "." + p(n.getMonth() + 1) + "." + n.getFullYear() + " " + p(n.getHours()) + ":" + p(n.getMinutes());
+    var s = function(x){ return { userEnteredValue:{ stringValue:x } }; };
+    write("update_spreadsheet", { requests:[{appendCells:{ sheetId:TAB.Utsending, fields:"userEnteredValue", rows:l.map(function(u){ return { values:[s(stamp), s(u.f["Utstiller"]), s(u.f["E-post"]), s(lenke ? "Lenke" : "Påminnelse"), s("Appen")] }; }) }}] }).then(function(){
+      l.forEach(function(u){ S.ko.push({ navn:u.f["Utstiller"], epost:u.f["E-post"], status:"" }); });
+      toast(one ? "E-posten sendes innen et par minutter." : l.length + " e-poster sendes innen et par minutter."); closeDialog(); render(true);
+    }, function(err){ status.className = "cell-miss"; status.textContent = "Kunne ikke bestille utsendingen: " + errDetail(err); btn.textContent = "Prøv igjen"; btn.disabled = false; });
+  });
+  dialog(lenke ? "Send portal-lenke" : "Send påminnelse",[h("h2",{text:(lenke ? "Send portal-lenke til " : "Send påminnelse til ") + (one ? navnOf(l[0]) : l.length + " utstillere")}),
+    h("p",{class:"muted", style:"margin:0", text:"Utstillerportalen sender e-posten innen et par minutter. Slik ser den ut" + (one ? "" : " for den første mottakeren, " + navnOf(l[0])) + ":"}),
+    h("div",{class:"muted", text:"Til: " + l.map(function(u){ return u.f["E-post"]; }).join(", ")}), h("div",{class:"muted", text:"Emne: " + m.subject}), h("div",{class:"mail", text:m.text}), status,
+    h("div",{class:"acts"},[btn, h("button",{type:"button", class:"btn ghost", text:"Avbryt", onclick:closeDialog})])]);
+  btn.focus();
+}
+
+/* ---------- logistikk ---------- */
+function viewLogistikk(main){
+  main.appendChild(head("Bekreftede utstillere", "Logistikk"));
+  if (waiting(main, ["u","oppsett"])) return;
+  var c = confirmed().sort(function(a, b){ return !a.f["Telt nr"] - !b.f["Telt nr"] || a.f["Telt nr"].localeCompare(b.f["Telt nr"], "nb", {numeric:true}) || navnOf(a).localeCompare(navnOf(b), "nb"); });
+  var ans = c.filter(function(u){ return u.f["Stand og utstyr"]; }).length;
+  var yes = function(x){ return c.filter(function(u){ return new RegExp("^(Ja|Wi-Fi|Kablet)").test(u.f[x] || ""); }).length; };
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Behov til sammen"}), h("p",{class:"hint", text:ans + " av " + c.length + " bekreftede har svart på stand og utstyr, så tallene kan bli høyere."}),
+    h("div",{class:"kpis", style:"gap:14px 28px"},[kpi(sum(c,"Bord"),"bord"), kpi(sum(c,"Stoler"),"stoler"), kpi(sum(c,"Strømuttak"),"ting med strøm"), kpi(yes("Internett"),"trenger internett"), kpi(yes("Vann"),"trenger vann"), kpi(sum(c,"Antall på Maker Mingling"),"på Maker Mingling"), kpi(yes("Aktivitetsløype"),"med i aktivitetsløypa")])]));
+  var sizes = {}; c.forEach(function(u){ var k = u.f["Standstørrelse"] || "Ikke svart"; sizes[k] = (sizes[k] || 0) + 1; });
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Stand og utstyr"}), h("div",{class:"factors", style:"margin:10px 0"}, S.lists.size.concat(["Ikke svart"]).filter(function(k){ return sizes[k]; }).map(function(k){ return h("span",{class:"factor" + (k === "Ikke svart" ? "" : " on"), text:k + ": " + sizes[k]}); })),
+    c.length ? tbl(["Telt nr","Utstiller","Størrelse","Skillevegg","Bord","Stoler","Strøm","Internett","Vann","Andre behov"], c.map(function(u){
+      return h("tr",{},[h("td",{class:"ro", text:u.f["Telt nr"] || "–"}), h("td",{},[nameBtn(u), u.f["Riggetid"] ? h("span",{class:"sub", text:"Rigg " + u.f["Riggetid"]}) : null])].concat(["Standstørrelse","Skillevegger","Bord","Stoler"].map(function(x){ return h("td",{text:u.f[x] || "–"}); }),
+        [h("td",{},[u.f["Strømuttak"] || "–", u.f["Strøm, detaljer"] ? h("span",{class:"sub", text:u.f["Strøm, detaljer"]}) : null])], ["Internett","Vann","Andre behov"].map(function(x){ return h("td",{text:u.f[x] || "–"}); }))); })) : h("p",{class:"muted", text:"Ingen bekreftede utstillere ennå."})]));
+  var rk = []; c.forEach(function(u){ RISK.forEach(function(x){ var v = u.f[x]; if (v && !/^nei$/i.test(v)) rk.push(h("tr",{},[h("td",{},[nameBtn(u)]), h("td",{},[h("span",{class:"pill" + (x === "Åpen ild" || x === "Annen risiko" ? " late" : " soon"), text:x})]), h("td",{text:v.replace(/^Ja:\s*/, "")})])); }); });
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Sikkerhet"}), h("p",{class:"hint", text:c.filter(function(u){ return u.f["Sikkerhet"]; }).length + " av " + c.length + " har svart."}), rk.length ? tbl(["Utstiller","Gjelder","Beskrivelse"], rk) : h("p",{class:"muted", text:"Ingen har meldt fra om noe ennå."})]));
+  var pr = c.filter(function(u){ return num(u.f["Antall på Maker Mingling"]) || u.f["Allergier"] || u.f["Workshop"] || u.f["Presentasjon på mingling"] === "Ja" || u.f["Oppgave til løypa"]; });
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Program og Maker Mingling"}), pr.length ? tbl(["Utstiller","Antall på mingling","Presentasjon","Allergier","Workshop","Oppgave til løypa"], pr.map(function(u){ return h("tr",{},[h("td",{},[nameBtn(u)])].concat(["Antall på Maker Mingling","Presentasjon på mingling","Allergier","Workshop","Oppgave til løypa"].map(function(x){ return h("td",{text:u.f[x] || "–"}); }))); })) : h("p",{class:"muted", text:"Ingen svar ennå."})]));
+}
+
+/* ---------- kart ---------- */
+// Tegningen ligger i #map-tpl og er hentet fra artefakten «Skaperfest 2027 - oversiktskart». Teltnumrene tegnes av appen.
+var TENTS = [{"id": "i", "x": 485, "y": 146, "c": "#EDEDF7", "z": "Nord og vest"}, {"id": "2", "x": 226, "y": 222, "c": "#CC4D8B", "z": "Nord og vest"}, {"id": "3", "x": 552, "y": 146, "c": "#CC4D8B", "z": "Nord og vest"}, {"id": "4", "x": 636, "y": 146, "c": "#CC4D8B", "z": "Nord og vest"}, {"id": "5", "x": 723, "y": 142, "c": "#CC4D8B", "z": "Nord og vest"}, {"id": "6", "x": 806, "y": 145, "c": "#CC4D8B", "z": "Nord og vest"}, {"id": "7", "x": 1016, "y": 94, "c": "#9C68CE", "z": "Øst"}, {"id": "8", "x": 1016, "y": 216, "c": "#9C68CE", "z": "Øst"}, {"id": "9", "x": 1017, "y": 571, "c": "#9C68CE", "z": "Øst"}, {"id": "10", "x": 1017, "y": 686, "c": "#9C68CE", "z": "Øst"}, {"id": "11", "x": 1016, "y": 799, "c": "#9C68CE", "z": "Øst"}, {"id": "12", "x": 894, "y": 969, "c": "#F8E430", "z": "Sør"}, {"id": "13", "x": 704, "y": 963, "c": "#F8E430", "z": "Sør"}, {"id": "14", "x": 596, "y": 965, "c": "#F8E430", "z": "Sør"}, {"id": "15", "x": 483, "y": 967, "c": "#F8E430", "z": "Sør"}, {"id": "16", "x": 362, "y": 964, "c": "#F8E430", "z": "Sør"}, {"id": "17", "x": 413, "y": 739, "c": "#09C29C", "z": "Midten"}, {"id": "18", "x": 692, "y": 783, "c": "#09C29C", "z": "Midten"}, {"id": "19", "x": 839, "y": 542, "c": "#09C29C", "z": "Midten"}, {"id": "20", "x": 840, "y": 382, "c": "#09C29C", "z": "Midten"}, {"id": "21", "x": 798, "y": 381, "c": "#09C29C", "z": "Midten"}, {"id": "22", "x": 798, "y": 466, "c": "#09C29C", "z": "Midten"}, {"id": "23", "x": 799, "y": 582, "c": "#09C29C", "z": "Midten"}, {"id": "24", "x": 690, "y": 738, "c": "#09C29C", "z": "Midten"}, {"id": "25", "x": 779, "y": 189, "c": "#CC4D8B", "z": "Nord og vest"}, {"id": "26", "x": 671, "y": 188, "c": "#CC4D8B", "z": "Nord og vest"}, {"id": "27", "x": 554, "y": 189, "c": "#CC4D8B", "z": "Nord og vest"}];
+TENTS.forEach(function(t){ t.t = "Ingen"; }); // brukes bare til fanen Kart er lest
+var ZONES = { "Nord og vest":"#CC4D8B", "Midten":"#09C29C", "Øst":"#9C68CE", "Sør":"#F8E430" }, KART_ID = 1900000001, ID_OK = /^(i|\d{1,3}[a-zæøå]?)$/;
+function paint(t){ t.c = t.id === "i" ? "#EDEDF7" : ZONES[t.z]; return t; }
+function byNr(a, b){ return (a.id !== "i") - (b.id !== "i") || a.id.localeCompare(b.id, "nb", {numeric:true}); }
+function parseKart(rows){
+  var seen = {}, l = [];
+  rows.slice(1).forEach(function(r){
+    var id = cell(r,0).toLowerCase(), x = num(cell(r,1)), y = num(cell(r,2)); if (!ID_OK.test(id) || seen[id] || x == null || y == null) return; seen[id] = 1;
+    l.push(paint({ id:id, x:clampX(x), y:clampY(y), z: ZONES[cell(r,3)] ? cell(r,3) : "Midten", t: /^(Lite|Stort)$/.test(cell(r,4)) ? cell(r,4) : "Ingen", r:deg(cell(r,5)) }));
+  });
+  S.kartOk = /^Telt nr$/i.test(cell(rows[0], 0)); if (S.kartOk) TENTS = l.sort(byNr);
+  S.blockOk = /^Tegning$/i.test(cell(rows[0], 7)); var bl = {};
+  if (S.blockOk) rows.slice(1).forEach(function(r){ var b = blockById(cell(r,7)), x = num(cell(r,8)), y = num(cell(r,9)); if (b && !bl[b.id] && x != null && y != null) bl[b.id] = { x:Math.round(x), y:Math.round(y), r:deg(cell(r,10)) }; });
+  S.blocks = bl;
+}
+function deg(v){ var n = num(v); n = n == null ? 0 : Math.round(n) % 360; return n < 0 ? n + 360 : n; }
+function clampX(x){ return Math.max(4, Math.min(1244, Math.round(x))); }
+function clampY(y){ return Math.max(-30, Math.min(1045, Math.round(y))); }
+function tentIds(v){ var out = []; String(v || "").toLowerCase().split(/\s*(?:[,;+\/&]|\s|\bog\b)\s*/).forEach(function(x){ if (x && out.indexOf(x) < 0) out.push(x); }); return out; }
+function tentById(id){ return TENTS.filter(function(t){ return t.id === id; })[0]; }
+function inTent(id){ return S.u.filter(function(u){ return u.f["Status"] !== "Takket nei" && tentIds(u.f["Telt nr"]).indexOf(id) >= 0; }); }
+function tentName(t){ return t.id === "i" ? "Infotelt (i)" : "Telt " + t.id; }
+function tentField(u, w){
+  return field({ label:"Telt nr for " + navnOf(u), value:u.f["Telt nr"], placeholder: w ? "–" : "F.eks. 7 eller 7, 8", w:w,
+    check:function(v){ var bad = tentIds(v).filter(function(x){ return !tentById(x); }); return bad.length ? "Telt " + bad.join(", ") + " finnes ikke på kartet. Legg det til under Kart først." : null; },
+    save:function(v){ return saveU(u, "Telt nr", tentIds(v).join(", ")); }, after:function(){ render(); } });
+}
+function setTents(u, ids){
+  var old = u.f["Telt nr"] || ""; closeDialog(); S.saving++; toast("Lagrer …");
+  ids = ids.slice().sort(function(a, b){ return a.localeCompare(b, "nb", {numeric:true}); });
+  saveU(u, "Telt nr", ids.join(", ")).then(function(){ S.saving--; S.savedAt = Date.now(); toast(navnOf(u) + (ids.length ? " står i telt " + ids.join(", ") + "." : " har ikke telt lenger.")); render(); },
+    function(err){ S.saving--; u.f["Telt nr"] = old; toast("Kunne ikke lagre telt nr: " + (err && err.code ? errText(err) : (err && err.message) || "ukjent feil")); render(); });
+}
+function openTent(t){
+  var here = inTent(t.id), place = placement(t, here);
+  dialog(tentName(t), [h("div",{class:"row"},[h("div",{},[h("div",{class:"eyebrow", text:t.z}), h("h2",{text:tentName(t)})]), h("button",{type:"button", class:"btn ghost small", text:"Lukk", onclick:closeDialog})])]
+    .concat(here.map(function(u){ return tentCard(u); }))
+    .concat([here.length ? h("details",{class:"place"},[h("summary",{text:"Endre plassering"}), place]) : h("div",{},[h("p",{class:"hint", style:"margin:0 0 10px", text:"Teltet er ledig."}), place])]));
+  var sh = document.querySelector("#layer .sheet"); sh.classList.add("tent-sheet"); (sh.querySelector(here.length ? "button" : "select")).focus();
+}
+function placement(t, here){
+  var pick = S.u.filter(function(u){ return u.f["Utstiller"] && u.f["Status"] !== "Takket nei" && here.indexOf(u) < 0; }).sort(function(a, b){
+    return !!a.f["Telt nr"] - !!b.f["Telt nr"] || (b.f["Status"] === "Bekreftet") - (a.f["Status"] === "Bekreftet") || navnOf(a).localeCompare(navnOf(b), "nb"); });
+  var sel = h("select",{"aria-label":"Velg utstiller"},[h("option",{value:"", text:"Velg utstiller"})].concat(pick.map(function(u, k){ return h("option",{value:String(k), text:navnOf(u) + (u.f["Telt nr"] ? ", har telt " + u.f["Telt nr"] : u.f["Status"] === "Bekreftet" ? "" : ", " + (u.f["Status"] || "ikke satt").toLowerCase())}); })));
+  var acts = h("div",{class:"acts", style:"margin-top:10px"}), draw = function(){
+    clear(acts); var u = sel.value === "" ? null : pick[+sel.value], ids = u ? tentIds(u.f["Telt nr"]) : [];
+    acts.appendChild(h("button",{type:"button", class:"btn", disabled: u ? null : true, text: ids.length ? "Flytt hit" : "Plasser her", onclick:function(){ setTents(u, [t.id]); }}));
+    if (ids.length) acts.appendChild(h("button",{type:"button", class:"btn ghost", text:"Behold " + ids.join(", ") + " og legg til", onclick:function(){ setTents(u, ids.concat([t.id])); }}));
+  };
+  sel.addEventListener("change", draw); draw();
+  return h("div",{},here.map(function(u){ return h("div",{class:"row", style:"margin-bottom:10px"},[h("span",{text:navnOf(u)}), h("button",{type:"button", class:"btn ghost small", text:"Fjern fra teltet", onclick:function(){ setTents(u, tentIds(u.f["Telt nr"]).filter(function(x){ return x !== t.id; })); }})]); })
+    .concat([h("label",{},[here.length ? "Legg til en utstiller til" : "Plasser utstiller", sel]), acts]));
+}
+function linkify(v){
+  var out = []; String(v || "").split(/(\s+|,|;)/).forEach(function(x){
+    out.push(/^(https?:\/\/|www\.)\S+$|^[\w-]+(\.[\w-]+)*\.(no|com|org|net|io|dev|ai|tech)(\/\S*)?$/i.test(x) ? h("a",{href:"https://" + x.replace(/^https?:\/\//i, ""), target:"_blank", rel:"noopener", text:x}) : x); });
+  return h("span",{}, out);
+}
+function facts(u, title, cols){
+  var rows = cols.filter(function(c){ return u.f[c]; }); if (!rows.length) return null;
+  return h("section",{},[h("h3",{text:title}), h("dl",{}, [].concat.apply([], rows.map(function(c){
+    return [h("dt",{text:c}), h("dd",{},[c === "E-post" && hasMail(u) ? h("a",{href:"mailto:" + encodeURIComponent(u.f[c]).replace("%40","@"), text:u.f[c]}) : c === "Nettside og SoMe" ? linkify(u.f[c]) : u.f[c]])]; })))]);
+}
+function tentCard(u){
+  var logo = h("div",{class:"tent-logo"},[h("span",{class:"muted", text: u.f["Logo"] ? "Henter logo …" : "Logo mangler"})]), bilde = h("div",{class:"hint", style:"margin:0"});
+  if (u.f["Logo"] || u.f["Bilde"]) loadFiles(u, logo, bilde);
+  var risk = RISK.filter(function(x){ return u.f[x] && !/^nei$/i.test(u.f[x]); });
+  return h("article",{class:"tent-card"},[
+    h("div",{class:"tent-top"},[logo, h("div",{},[h("h3",{class:"name", text:navnOf(u)}), h("p",{class:"muted", style:"margin:2px 0 8px", text:[u.f["Type"], "Telt " + tentIds(u.f["Telt nr"]).join(", ")].filter(Boolean).join(" · ")}), statusPill(u.f["Status"])])]),
+    u.f["Beskrivelse"] ? h("p",{class:"tent-desc", text:u.f["Beskrivelse"]}) : h("p",{class:"muted", text:"Utstilleren har ikke skrevet beskrivelse ennå."}),
+    bilde,
+    h("div",{class:"tent-facts"},[
+      facts(u, "Kontakt", ["Kontaktperson","E-post","Telefon","Nettside og SoMe","Ansvarlig","Riggetid"]),
+      facts(u, "På standen", ["Innhold på stand","Aktivitetsløype","Oppgave til løypa","Workshop"]),
+      facts(u, "Utstyr", ["Standstørrelse","Skillevegger","Bord","Stoler","Strømuttak","Strøm, detaljer","Internett","Vann","Andre behov"]),
+      risk.length ? facts(u, "Sikkerhet", risk) : null, facts(u, "Internt", ["Kommentar"])]),
+    h("div",{class:"acts"},[h("button",{type:"button", class:"btn small", text:"Åpne utstilleren", onclick:function(){ closeDialog(); openU(u); }})])]);
+}
+// Logoen ligger i Drive. Lenken står i cellen i arket, og filen hentes med brukerens egen Drive-tilgang.
+var FILES = {};
+function walk(x, fn, d){
+  if (x == null || d > 9) return; if (typeof x === "string"){ if (/^\s*[{\[]/.test(x) && x.length < 3e7){ var p; try { p = JSON.parse(x); } catch(e){} if (p) walk(p, fn, d + 1); } return; }
+  if (typeof x !== "object") return; if (fn(x)) return; Object.keys(x).forEach(function(k){ walk(x[k], fn, d + 1); });
+}
+function imageData(res){
+  var b = ""; walk(res, function(o){ ["blob","data","content"].forEach(function(k){ var v = o[k]; if (!b && typeof v === "string" && v.length > 60 && /^[A-Za-z0-9+\/_=\s-]+$/.test(v.slice(0, 200))) b = v.replace(/\s/g, "").replace(/-/g, "+").replace(/_/g, "/"); }); return !!b; }, 0);
+  if (!b) return null; var head_ = ""; try { head_ = atob(b.slice(0, 400)); } catch(e){ return null; }
+  var m = /^PNG/.test(head_) ? "png" : /^ÿØ/.test(head_) ? "jpeg" : /^RIFF....WEBP/.test(head_) ? "webp" : /^GIF8/.test(head_) ? "gif" : /^(ï»¿)?\s*<(\?xml|svg|!DOCTYPE svg|!--)/i.test(head_) ? "svg+xml" : "";
+  return m ? "data:image/" + m + ";base64," + b : null;
+}
+function fileLinks(u){
+  var at = function(c){ return "Utstillere!" + colLetter(S.hdr.indexOf(c)) + u.row; };
+  return S.mcp.callTool(SHEETS, "get_spreadsheet", { spreadsheetId:SHEET_ID, ranges:[at("Utstiller"), at("Logo"), at("Bilde")], fields:["sheets.data.startColumn","sheets.data.rowData.values.hyperlink","sheets.data.rowData.values.formattedValue"] }).then(function(res){
+    var out = {}; walk(res, function(o){ if (!Array.isArray(o.rowData)) return false; var v = (((o.rowData[0] || {}).values) || [])[0] || {}; out[S.hdr[o.startColumn || 0]] = v; return true; }, 0);
+    if (!out["Utstiller"] || String(out["Utstiller"].formattedValue || "").trim() !== u.f["Utstiller"]) throw new Error("raden er flyttet");
+    var l = function(c){ var m = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/.exec((out[c] || {}).hyperlink || ""); return m ? m[1] : null; };
+    return { logo:l("Logo"), bilde:l("Bilde") };
+  });
+}
+function loadFiles(u, logo, bilde){
+  var say = function(text, id){ clear(logo); logo.appendChild(h("span",{class:"muted"},[text, id ? h("br") : null, id ? h("a",{href:"https://drive.google.com/file/d/" + id + "/view", target:"_blank", rel:"noopener", text:"Åpne i Drive"}) : null])); };
+  var show = function(src){ clear(logo); var im = h("img",{alt:"Logoen til " + navnOf(u), src:src}); logo.appendChild(im); };
+  fileLinks(u).then(function(f){
+    if (f.bilde) bilde.appendChild(h("a",{href:"https://drive.google.com/file/d/" + f.bilde + "/view", target:"_blank", rel:"noopener", text:"Se bildet i Drive"}));
+    if (!u.f["Logo"]) return; if (!f.logo) return say(/^Ikke aktuelt/.test(u.f["Logo"]) ? "Ikke aktuelt" : "Ingen logofil i arket");
+    if (FILES[f.logo]) return show(FILES[f.logo]);
+    return S.mcp.callTool("Google Drive", "download_file_content", { fileId:f.logo }).then(function(res){
+      var src = imageData(res); if (!src) return say("Filen kan ikke vises her", f.logo); FILES[f.logo] = src; show(src);
+    }, function(){ say("Logoen kunne ikke hentes", f.logo); });
+  }).catch(function(){ if (u.f["Logo"]) say("Logoen kunne ikke hentes"); });
+}
+function viewKart(main){
+  var nums = TENTS.filter(function(t){ return t.id !== "i"; }), used = nums.filter(function(t){ return inTent(t.id).length; }).length;
+  var ed = !!S.mapEdit && S.kartOk, canEd = S.loaded.kart && S.kartOk && S.mcp;
+  main.appendChild(head("Torvet", "Kart", h("div",{class:"acts"},[h("span",{class:"muted", id:"map-count", text: S.loaded.u ? used + " av " + nums.length + " telt er i bruk" : ""}),
+    ed ? null : h("button",{type:"button", class:"btn", disabled: canEd ? null : true, text:"Rediger kart", onclick:function(){ S.mapEdit = true; S.undo = []; render(true); }})])));
+  if (waiting(main, ["u","kart"])) return;
+  if (!S.kartOk) main.appendChild(h("div",{class:"notice"},[h("span",{text:"Overskriften «Telt nr» mangler i fanen Kart, så kartet kan ikke redigeres."})]));
+  if (ed) main.appendChild(h("section",{class:"panel map-tools"},[h("div",{class:"row"},[h("div",{class:"acts"},[h("button",{type:"button", class:"btn", text:"Legg til plasser", onclick:openNew}), h("button",{type:"button", class:"btn ghost", id:"map-undo", disabled: S.undo.length ? null : true, text:"Angre", onclick:undo}), h("button",{type:"button", class:"btn ghost", text:"Ferdig", onclick:function(){ S.mapEdit = false; S.fresh = {}; render(true); }})]), h("div",{id:"save-state", class:"save-state"})]),
+    h("p",{class:"hint", style:"margin:8px 0 0", text:"Dra et nummer eller et telt dit du vil ha det. Numrene på et telt følger med. Trykk på et telt for å rotere det, og på et nummer for å endre område, tegne et telt under det eller slette det. Utstilleren følger med nummeret."})]));
+  if (S.hdr.indexOf("Telt nr") < 0) main.appendChild(h("div",{class:"notice"},[h("span",{text:"Kolonnen «Telt nr» mangler i fanen Utstillere."})]));
+  var board = document.getElementById("map-tpl").content.firstElementChild.cloneNode(true); board.classList.add("map-board");
+  board.classList.toggle("editing", ed);
+  BLOCKS.forEach(function(b){ placeBlock(board, b, blockPos(b)); if (ed && S.blockOk) dragBlock(board.querySelector('[data-block="' + b.id + '"]'), b); });
+  TENTS.forEach(function(t){ if (t.t !== "Ingen") board.appendChild(tentArt(t)); });
+  TENTS.forEach(function(t){
+    var l = inTent(t.id), conf = l.some(function(u){ return u.f["Status"] === "Bekreftet"; }), txt_ = tentName(t) + ": " + (l.length ? l.map(function(u){ return navnOf(u) + (u.f["Status"] === "Bekreftet" ? "" : " (" + (u.f["Status"] || "ikke satt").toLowerCase() + ")"); }).join(", ") : "ledig");
+    var b = h("button",{type:"button", class:"tent" + (!l.length ? " free" : conf ? "" : " maybe") + (S.fresh && S.fresh[t.id] ? " fresh" : ""), title:txt_, "aria-label":txt_ + (ed ? ". Flytt med piltastene." : ""), "data-id":t.id, text:t.id});
+    b.style.left = t.x + "px"; b.style.top = t.y + "px"; b.style.setProperty("--c", t.c); board.appendChild(b);
+    if (ed) dragTent(b, t); else b.addEventListener("click", function(){ openTent(t); });
+  });
+  var key = function(cls, text){ return h("span",{},[h("i",{class:"tent " + cls, "aria-hidden":"true"}), text]); };
+  main.appendChild(h("section",{class:"map-panel"},[h("div",{class:"map-scroll", tabindex:"0", role:"region", "aria-label":"Kart over Torvet"},[h("div",{class:"map-fit"},[board])]),
+    h("div",{class:"map-key"},[key("", "Bekreftet utstiller"), key("maybe", "Ikke bekreftet ennå"), key("free", "Ledig"), h("span",{text: ed ? "Du redigerer kartet." : "Trykk på et nummer for å se utstilleren eller plassere noen."})])]));
+  if (ed){ fitMap(); setSaveState(); return; }
+  var wait = confirmed().filter(function(u){ return !tentIds(u.f["Telt nr"]).length; }).sort(function(a, b){ return navnOf(a).localeCompare(navnOf(b), "nb"); });
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Bekreftede uten telt"}), wait.length ? tbl(["Utstiller","Størrelse","Strøm","Telt nr"], wait.map(function(u){ return h("tr",{},[h("td",{},[nameBtn(u)]), h("td",{text:u.f["Standstørrelse"] || "–"}), h("td",{text:u.f["Strømuttak"] || "–"}), h("td",{},[tentField(u, 76)])]); }))
+    : h("p",{class:"muted", text: confirmed().length ? "Alle bekreftede har fått telt." : "Ingen bekreftede utstillere ennå."})]));
+  main.appendChild(h("div",{class:"zones"}, ["Nord og vest","Midten","Øst","Sør"].map(function(z){ return h("section",{class:"panel"},[h("h2",{text:z}), h("div",{class:"zone"}, TENTS.filter(function(t){ return t.z === z; }).map(function(t){
+    var l = inTent(t.id), b = h("button",{type:"button", class:"tent" + (!l.length ? " free" : l.some(function(u){ return u.f["Status"] === "Bekreftet"; }) ? "" : " maybe"), "aria-label":tentName(t), text:t.id, onclick:function(){ openTent(t); }}); b.style.setProperty("--c", t.c);
+    return h("div",{},[b, h("div",{}, l.length ? l.map(function(u){ return h("div",{},[nameBtn(u)]); }) : [h("span",{class:"muted", text:"Ledig"})])]); }))]); })));
+  fitMap();
+}
+function fitMap(){ var f = document.querySelector(".map-fit"); if (!f) return;  var w = Math.max(f.parentNode.clientWidth, 620), k = Math.min(w / 1280, 1); f.style.width = 1280 * k + "px"; f.style.height = 1135 * k + "px"; S.k = k; f.firstElementChild.style.transform = "scale(" + k + ") translateY(45px)"; if (S.mapX) f.parentNode.scrollLeft = S.mapX; }
+window.addEventListener("resize", fitMap);
+
+/* ---------- redigere kartet ---------- */
+// Hver plass er én rad i fanen Kart: Telt nr, X, Y, Område, Tegnet telt. Endringer lagres med en gang.
+function tentArt(t){ var d = h("div",{class:"art " + (t.t === "Stort" ? "big" : "small"), "data-art":t.id, "aria-hidden":"true"}); d.style.setProperty("--c", t.c); placeArt(d, t); return d; }
+function placeArt(d, t){ var o = t.t === "Stort" ? 5 : 4; d.style.left = (t.x - o) + "px"; d.style.top = (t.y - o) + "px"; d.style.transformOrigin = (o + 16) + "px " + (o + 16) + "px"; d.style.transform = t.r ? "rotate(" + t.r + "deg)" : ""; }
+function copyOf(t){ return { id:t.id, x:t.x, y:t.y, z:t.z, t:t.t, c:t.c, r:t.r || 0 }; }
+function kartRow(id){ return fresh("Kart!A4:F200").then(function(rows){
+  if (!/^Telt nr$/i.test(cell(rows[0], 0))) throw new Error("fant ikke overskriftene i fanen Kart");
+  var row = 0, last = 4; rows.slice(1).forEach(function(r, i){ if ((r || []).some(function(x){ return String(x).trim(); })) last = i + 5; if (!row && cell(r,0).toLowerCase() === id) row = i + 5; }); return { row:row, last:last }; }); }
+function putRow(t, isNew){ return queue(function(){ return kartRow(t.id).then(function(r){
+  if (isNew && r.row) throw new Error("nummer " + t.id + " finnes allerede");
+  if (!isNew && !r.row) throw new Error("nummer " + t.id + " er slettet av noen andre");
+  var row = r.row || r.last + 1; if (row > 200) throw new Error("fanen Kart er full");
+  return write("update_values", { range:"Kart!A" + row + ":F" + row, values:[[txt(t.id), t.x, t.y, t.z, t.t, t.r || 0]] }); }); }); }
+function delRow(id){ return queue(function(){ return kartRow(id).then(function(r){ if (!r.row) return; return write("update_spreadsheet", { requests:[{ deleteRange:{ range:{ sheetId:KART_ID, startRowIndex:r.row - 1, endRowIndex:r.row, startColumnIndex:0, endColumnIndex:6 }, shiftDimension:"ROWS" } }] }); }); }); }
+function mapSave(p, back){
+  S.saving++; setSaveState();
+  return p.then(function(){ S.saving--; S.savedAt = Date.now(); setSaveState(); }, function(err){
+    S.saving--; if (back) back(); toast("Kunne ikke lagre kartet: " + (err && err.code ? errText(err) : (err && err.message) || "ukjent feil")); render(true); throw err; });
+}
+function setTent(t, next){ // endrer en plass som finnes
+  var old = copyOf(t), cur = tentById(t.id); if (!cur) return Promise.resolve();
+  var use = function(v){ var c = tentById(t.id); if (c){ c.x = v.x; c.y = v.y; c.z = v.z; c.t = v.t; c.r = v.r || 0; paint(c); } };
+  use(next); return mapSave(putRow(copyOf(cur)), function(){ use(old); }).then(function(){ return old; });
+}
+function remember(fn){ S.undo.push(fn); if (S.undo.length > 30) S.undo.shift(); var b = document.getElementById("map-undo"); if (b) b.disabled = false; }
+function undo(){ var fn = S.undo.pop(); if (!fn) return; fn().then(function(){ render(true); }, function(){}); render(true); }
+function addTents(list){
+  list.forEach(function(t){ TENTS.push(paint(t)); S.fresh = S.fresh || {}; S.fresh[t.id] = 1; }); TENTS.sort(byNr); render(true);
+  var ok = [], chain_ = list.reduce(function(p, t){ return p.then(function(){ return putRow(t, true).then(function(){ ok.push(t.id); }); }); }, Promise.resolve());
+  return mapSave(chain_, function(){ TENTS = TENTS.filter(function(x){ return !list.some(function(t){ return t.id === x.id; }) || ok.indexOf(x.id) >= 0; }); });
+}
+function dropTents(ids){
+  var gone = TENTS.filter(function(t){ return ids.indexOf(t.id) >= 0; }); TENTS = TENTS.filter(function(t){ return ids.indexOf(t.id) < 0; }); render(true);
+  return mapSave(ids.reduce(function(p, id){ return p.then(function(){ return delRow(id); }); }, Promise.resolve()), function(){ TENTS = TENTS.concat(gone).sort(byNr); });
+}
+function busyNr(id){ return S.u.filter(function(u){ return tentIds(u.f["Telt nr"]).indexOf(id) >= 0; }); }
+function nearZone(t){ var b = null, d = 1e9; TENTS.forEach(function(o){ if (o.id === t.id || o.id === "i" || (S.fresh && S.fresh[o.id])) return; var e = Math.hypot(o.x - t.x, o.y - t.y); if (e < d){ d = e; b = o; } }); return b && d < 200 ? b.z : t.z; }
+function dragTent(b, t){
+  var st = null, skip = false, keyT = null, keyOld = null;
+  var show = function(x, y){ t.x = clampX(x); t.y = clampY(y); b.style.left = t.x + "px"; b.style.top = t.y + "px"; var d = document.querySelector('[data-art="' + t.id + '"]'); if (d) placeArt(d, t); };
+  var done = function(old){
+    if (old.x === t.x && old.y === t.y){ S.drag = false; return; }
+    var next = copyOf(t); if (t.id !== "i") next.z = nearZone(t); if (S.fresh) delete S.fresh[t.id]; b.classList.remove("fresh");
+    t.x = old.x; t.y = old.y; S.drag = false; // setTent husker det gamle stedet hvis lagringen feiler
+    var p = setTent(t, next); b.style.setProperty("--c", t.c); var d = document.querySelector('[data-art="' + t.id + '"]'); if (d) d.style.setProperty("--c", t.c);
+    p.then(function(){}, function(){}); remember(function(){ var c = tentById(old.id); return c ? setTent(c, old) : Promise.resolve(); });
+  };
+  b.addEventListener("pointerdown", function(e){ if (e.button) return; st = { x:e.clientX, y:e.clientY, old:copyOf(t), moved:false }; try { b.setPointerCapture(e.pointerId); } catch(x){} });
+  b.addEventListener("pointermove", function(e){ if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y; if (!st.moved && Math.hypot(dx, dy) < 5) return; st.moved = S.drag = true; b.classList.add("drag"); show(st.old.x + dx / S.k, st.old.y + dy / S.k); });
+  b.addEventListener("pointerup", function(){ if (!st) return; var s = st; st = null; b.classList.remove("drag"); if (s.moved){ skip = true; setTimeout(function(){ skip = false; }, 50); done(s.old); } });
+  b.addEventListener("pointercancel", function(){ if (!st) return; show(st.old.x, st.old.y); st = null; S.drag = false; b.classList.remove("drag"); });
+  b.addEventListener("click", function(){ if (!skip) openPlace(t); });
+  var flush = function(){ if (!keyOld) return; clearTimeout(keyT); var o = keyOld; keyOld = null; done(o); };
+  b.addEventListener("keydown", function(e){ var d = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key]; if (!d) return; e.preventDefault(); if (!keyOld){ keyOld = copyOf(t); S.drag = true; } var n = e.shiftKey ? 1 : 8; show(t.x + d[0]*n, t.y + d[1]*n); clearTimeout(keyT); keyT = setTimeout(flush, 700); });
+  b.addEventListener("blur", flush);
+}
+var BLOCKS = [["Vest, blek",224,40,84,174],["Vest",224,218,84,158],["Info",462,143,84,79],["Nord",549,143,333,79],["Vann",1016,46,39,40],["Midten loddrett",796,376,83,322],["Midten vannrett",407,736,356,79],["Øst 1",1016.0,89.0,39.0,121.3],["Øst 2",1016.0,213.3,39.0,121.3],["Øst 3",1016.0,337.6,39.0,38.4],["Øst 4",1016.0,565.0,39.0,110.1],["Øst 5",1016.0,678.1,39.0,110.1],["Øst 6",1016.0,791.2,39.0,110.1],["Øst 7",1016.0,904.3,39.0,34.7],["Sør 1",358.0,967.0,111.5,39.0],["Sør 2",472.5,967.0,111.5,39.0],["Sør 3",587.1,967.0,111.5,39.0],["Sør 4",701.6,967.0,35.2,39.0],["Sør 5",854.0,967.0,37.0,39.0],["Sør 6",894.0,967.0,117.0,39.0]].map(function(a){ return { id:a[0], l:a[1], t:a[2], w:a[3], h:a[4], cx:a[1] + a[3] / 2, cy:a[2] + a[4] / 2 }; });
+function blockById(id){ id = String(id || "").trim().toLowerCase(); return BLOCKS.filter(function(b){ return b.id.toLowerCase() === id; })[0]; }
+function blockPos(b){ var s = (S.blocks || {})[b.id]; return s ? { x:s.x, y:s.y, r:s.r } : { x:Math.round(b.cx), y:Math.round(b.cy), r:0 }; }
+function blockName(b){ return b.id === "Info" ? "Infoteltet" : b.id === "Vann" ? "Vannteltet" : (/\d$/.test(b.id) ? "Teltet " : "Teltrekka ") + b.id.toLowerCase(); }
+function placeBlock(board, b, p){
+  var tr = "translate(" + (p.x - b.cx) + "px," + (p.y - b.cy) + "px)" + (p.r ? " rotate(" + p.r + "deg)" : "");
+  var el = board.querySelector('[data-block="' + b.id + '"]'); if (el) el.style.transform = tr;
+  var ride = board.querySelector('[data-ride="' + b.id + '"]'); if (ride){ ride.style.transformOrigin = (b.cx - parseFloat(ride.style.left)) + "px " + (b.cy - parseFloat(ride.style.top)) + "px"; ride.style.transform = tr; }
+}
+// Et nummer følger teltrekka det står på. Punktet regnes om fra gammel til ny plass og vinkel.
+function riders(b, p){ var a = -p.r * Math.PI / 180; return TENTS.filter(function(t){ var dx = t.x + 16 - p.x, dy = t.y + 16 - p.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a); return Math.abs(lx) <= b.w / 2 + 4 && Math.abs(ly) <= b.h / 2 + 4; }).map(copyOf); }
+function carry(o, from, to){ var a = (to.r - from.r) * Math.PI / 180, dx = o.x + 16 - from.x, dy = o.y + 16 - from.y; return { x:clampX(to.x + dx * Math.cos(a) - dy * Math.sin(a) - 16), y:clampY(to.y + dx * Math.sin(a) + dy * Math.cos(a) - 16) }; }
+function showNum(t){ var b = document.querySelector('.map-board [data-id="' + t.id + '"]'); if (b){ b.style.left = t.x + "px"; b.style.top = t.y + "px"; } var d = document.querySelector('[data-art="' + t.id + '"]'); if (d) placeArt(d, t); }
+function previewBlock(b, st, to){ var board = document.querySelector(".map-board"); if (!board) return; placeBlock(board, b, to); st.ride.forEach(function(o){ var t = tentById(o.id); if (!t) return; var q = carry(o, st.old, to); t.x = q.x; t.y = q.y; showNum(t); }); }
+// Lagrer teltrekka og numrene på den i én omgang. Radene i arket leses på nytt først.
+function saveBlock(b, pos, nums){ return queue(function(){ return fresh("Kart!A4:K200").then(function(rows){
+  if (!/^Tegning$/i.test(cell(rows[0], 7))) throw new Error("fant ikke overskriften «Tegning» i fanen Kart");
+  var at = {}, brow = 0, bfree = 0; rows.slice(1).forEach(function(r, i){ var id = cell(r,0).toLowerCase(); if (id && !at[id]) at[id] = i + 5; var g = cell(r,7); if (!brow && blockById(g) === b) brow = i + 5; if (!bfree && !g) bfree = i + 5; });
+  if (!bfree) bfree = Math.max(rows.length + 4, 5);
+  var ws = [], lo = 1e9, hi = 0, by = {};
+  nums.forEach(function(t){ var r = at[t.id]; if (!r) throw new Error("nummer " + t.id + " er slettet av noen andre"); by[r] = t; lo = Math.min(lo, r); hi = Math.max(hi, r); });
+  if (hi){ var vals = []; for (var r = lo; r <= hi; r++){ var t = by[r], o = rows[r - 4] || []; vals.push(t ? [txt(t.id), t.x, t.y, t.z, t.t, t.r || 0] : [txt(cell(o,0)), cell(o,1), cell(o,2), cell(o,3), cell(o,4), cell(o,5)]); }
+    ws.push(function(){ return write("update_values", { range:"Kart!A" + lo + ":F" + hi, values:vals }); }); }
+  var row = brow || bfree; if (row > 200) throw new Error("fanen Kart er full");
+  ws.push(function(){ return write("update_values", { range:"Kart!H" + row + ":K" + row, values:[[txt(b.id), pos.x, pos.y, pos.r]] }); });
+  return ws.reduce(function(p, f){ return p.then(f); }, Promise.resolve()); }); }); }
+function moveBlock(b, from, to, ride, quiet){
+  var news = ride.map(function(o){ var c = copyOf(o), q = carry(o, from, to); c.x = q.x; c.y = q.y; return c; });
+  var use = function(p, list){ S.blocks = S.blocks || {}; S.blocks[b.id] = { x:p.x, y:p.y, r:p.r }; list.forEach(function(o){ var t = tentById(o.id); if (t){ t.x = o.x; t.y = o.y; } }); };
+  use(to, news); if (!quiet) remember(function(){ return moveBlock(b, to, from, news, true); });
+  return mapSave(saveBlock(b, to, news.map(function(o){ return copyOf(tentById(o.id) || o); })), function(){ use(from, ride); });
+}
+function turner(start, onTurn){
+  var r = start, out = h("output",{text:r + "°"}), set = function(v){ r = ((v % 360) + 360) % 360; out.textContent = r + "°"; onTurn(r); };
+  var bt = function(label, d, aria){ return h("button",{type:"button", class:"btn ghost small", text:label, "aria-label":aria, onclick:function(){ set(d == null ? 0 : r + d); }}); };
+  return { el:h("div",{class:"turn"},[bt("↺ 90°", -90, "Roter 90 grader mot klokka"), bt("↺ 15°", -15, "Roter 15 grader mot klokka"), out, bt("↻ 15°", 15, "Roter 15 grader med klokka"), bt("↻ 90°", 90, "Roter 90 grader med klokka"), bt("Rett", null, "Sett vinkelen til 0 grader")]), val:function(){ return r; } };
+}
+function openBlock(b){
+  var from = blockPos(b), st = { old:from, ride:riders(b, from) }, to = { x:from.x, y:from.y, r:from.r };
+  var rot = turner(from.r, function(r){ to.r = r; previewBlock(b, st, to); });
+  var n = st.ride.filter(function(t){ return t.id !== "i"; }).map(function(t){ return t.id; });
+  var keep = function(){ S.onClose = null; closeDialog(); };
+  dialog(blockName(b),[h("h2",{text:blockName(b)}), h("p",{class:"hint", style:"margin:0", text: n.length ? "Nummer " + n.join(", ") + " følger med når du flytter eller roterer." : "Ingen nummer står på denne."}),
+    h("div",{},[h("p",{class:"hint", style:"margin:0 0 6px", text:"Roter"}), rot.el]),
+    h("div",{class:"acts"},[h("button",{type:"button", class:"btn", text:"Lagre", onclick:function(){ if (to.r === from.r){ closeDialog(); return; } keep(); moveBlock(b, from, { x:from.x, y:from.y, r:to.r }, st.ride).catch(function(){}); render(true); }}),
+      h("button",{type:"button", class:"btn ghost", text:"Avbryt", onclick:closeDialog}),
+      h("button",{type:"button", class:"btn ghost", text:"Tilbake til opprinnelig plass", disabled: from.x === Math.round(b.cx) && from.y === Math.round(b.cy) && !from.r ? true : null, onclick:function(){ keep(); moveBlock(b, from, { x:Math.round(b.cx), y:Math.round(b.cy), r:0 }, st.ride).catch(function(){}); render(true); }})])]);
+  S.onClose = function(){ previewBlock(b, st, st.old); render(true); };
+}
+function dragBlock(el, b){
+  var st = null, skip = false, keyT = null, keyS = null;
+  el.setAttribute("tabindex", "0"); el.setAttribute("role", "button"); el.removeAttribute("aria-hidden"); el.setAttribute("aria-label", blockName(b) + ". Flytt med piltastene, trykk Enter for å rotere.");
+  var start = function(){ var p = blockPos(b); return { old:p, ride:riders(b, p), moved:false }; };
+  var to = function(s, dx, dy){ return { x:Math.max(0, Math.min(1280, Math.round(s.old.x + dx))), y:Math.max(-40, Math.min(1080, Math.round(s.old.y + dy))), r:s.old.r }; };
+  var done = function(s, p){ S.drag = false; if (p.x === s.old.x && p.y === s.old.y) return; moveBlock(b, s.old, p, s.ride).catch(function(){}); };
+  el.addEventListener("pointerdown", function(e){ if (e.button) return; st = start(); st.cx = e.clientX; st.cy = e.clientY; try { el.setPointerCapture(e.pointerId); } catch(x){} });
+  el.addEventListener("pointermove", function(e){ if (!st) return; var dx = (e.clientX - st.cx) / S.k, dy = (e.clientY - st.cy) / S.k; if (!st.moved && Math.hypot(dx, dy) < 5) return; st.moved = S.drag = true; el.classList.add("drag"); st.to = to(st, dx, dy); previewBlock(b, st, st.to); });
+  el.addEventListener("pointerup", function(){ if (!st) return; var s = st; st = null; el.classList.remove("drag"); if (s.moved){ skip = true; setTimeout(function(){ skip = false; }, 50); done(s, s.to); } });
+  el.addEventListener("pointercancel", function(){ if (!st) return; previewBlock(b, st, st.old); st = null; S.drag = false; el.classList.remove("drag"); });
+  el.addEventListener("click", function(){ if (!skip) openBlock(b); });
+  var flush = function(){ if (!keyS) return; clearTimeout(keyT); var s = keyS; keyS = null; done(s, s.to); };
+  el.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); flush(); openBlock(b); return; }
+    var d = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key]; if (!d) return; e.preventDefault();
+    if (!keyS){ keyS = start(); keyS.to = keyS.old; S.drag = true; } var n = e.shiftKey ? 1 : 8; keyS.to = to(keyS, keyS.to.x - keyS.old.x + d[0]*n, keyS.to.y - keyS.old.y + d[1]*n); previewBlock(b, keyS, keyS.to); clearTimeout(keyT); keyT = setTimeout(flush, 700); });
+  el.addEventListener("blur", flush);
+}
+var ART_TXT = { "Ingen":"Bare nummer (teltet er tegnet fra før)", "Lite":"Tegn et lite telt", "Stort":"Tegn et stort telt" };
+function pickSel(label, opts, cur){ var s = h("select",{}, opts.map(function(o){ return h("option",{value:o[0], text:o[1], selected: o[0] === cur ? true : null}); })); return { el:h("label",{},[label, s]), s:s }; }
+function openPlace(t){
+  var z = pickSel("Område", Object.keys(ZONES).map(function(k){ return [k, k]; }), t.z), art = pickSel("Telt på kartet", Object.keys(ART_TXT).map(function(k){ return [k, ART_TXT[k]]; }), t.t);
+  var who = busyNr(t.id), locked = t.id === "i" ? "Infoteltet kan flyttes, men ikke slettes." : who.length ? "Flytt " + who.map(navnOf).join(" og ") + " til et annet telt før du sletter nummer " + t.id + "." : null;
+  var rot = turner(t.r || 0, function(r){ var d = document.querySelector('[data-art="' + t.id + '"]'); if (d){ d.style.transform = r ? "rotate(" + r + "deg)" : ""; } });
+  var rotBox = h("div",{},[h("p",{class:"hint", style:"margin:0 0 6px", text:"Roter det tegnede teltet"}), rot.el]), showRot = function(){ rotBox.hidden = art.s.value === "Ingen"; };
+  art.s.addEventListener("change", showRot); showRot();
+  dialog("Rediger " + tentName(t),[h("h2",{text:"Rediger " + tentName(t).toLowerCase()}), who.length ? h("p",{class:"hint", style:"margin:0", text:"Her står " + who.map(navnOf).join(" og ") + "."}) : null, h("div",{class:"fgrid"},[t.id === "i" ? null : z.el, art.el]), rotBox,
+    h("div",{class:"acts"},[h("button",{type:"button", class:"btn", text:"Lagre", onclick:function(){
+      var c = tentById(t.id), next = copyOf(c), old = copyOf(c); next.z = z.s.value; next.t = art.s.value; next.r = next.t === "Ingen" ? 0 : rot.val(); closeDialog(); if (next.z === old.z && next.t === old.t && next.r === old.r) return;
+      setTent(c, next).catch(function(){}); remember(function(){ var x = tentById(old.id); return x ? setTent(x, old) : Promise.resolve(); }); render(true); }}),
+      h("button",{type:"button", class:"btn ghost", text:"Avbryt", onclick:closeDialog}),
+      removeBtn("Slett plassen", "Slette nummer " + t.id + " fra kartet?", locked, function(){ var old = copyOf(tentById(t.id)); closeDialog(); remember(function(){ return addTents([old]); }); dropTents([t.id]).catch(function(){}); })]),
+    locked ? h("p",{class:"hint", style:"margin:0", text:locked}) : null]);
+  if (t.t !== "Ingen") S.onClose = function(){ render(true); };
+}
+function openNew(){
+  var top = TENTS.reduce(function(m, t){ return Math.max(m, parseInt(t.id, 10) || 0); }, 1);
+  var nr = h("input",{type:"text", autocomplete:"off", value:String(top + 1)}), cnt = h("input",{type:"number", min:"1", max:"20", value:"1", inputmode:"numeric"});
+  var art = pickSel("Telt på kartet", Object.keys(ART_TXT).map(function(k){ return [k, ART_TXT[k]]; }), "Ingen"), z = pickSel("Område", Object.keys(ZONES).map(function(k){ return [k, k]; }), "Midten"), msg = h("div",{class:"cell-miss", role:"alert"});
+  dialog("Legg til plasser",[h("h2",{text:"Legg til plasser"}), h("p",{class:"hint", style:"margin:0", text:"De nye numrene legges midt på kartet. Dra dem dit de skal stå."}), h("form",{style:"display:contents", novalidate:true, onsubmit:function(e){
+    e.preventDefault(); var id = nr.value.trim().toLowerCase(), n = parseInt(cnt.value, 10), ids = [];
+    if (!ID_OK.test(id) || id === "i"){ msg.textContent = "Skriv et nummer, for eksempel 28 eller 12b."; nr.focus(); return; }
+    if (!(n >= 1 && n <= 20)){ msg.textContent = "Du kan legge til 1 til 20 plasser om gangen."; cnt.focus(); return; }
+    if (n > 1 && !/^\d+$/.test(id)){ msg.textContent = "Nummer med bokstav må legges til ett om gangen."; return; }
+    if (n === 1) ids = [id]; else for (var k = 0; k < n; k++) ids.push(String(+id + k));
+    var dup = ids.filter(tentById); if (dup.length){ msg.textContent = "Nummer " + dup.join(", ") + " finnes allerede."; nr.focus(); return; }
+    var step = art.s.value === "Stort" ? 96 : 52, spots = [], taken = TENTS.slice();
+    for (var y = 640; y > 230 && spots.length < n; y -= step) for (var x = 330; x < 760 && spots.length < n; x += step) if (!taken.some(function(o){ return Math.abs(o.x - x) < step - 6 && Math.abs(o.y - y) < step - 6; })) spots.push([x, y]);
+    while (spots.length < n) spots.push([330 + spots.length * 12, 640]);
+    var list = ids.map(function(q, k){ return { id:q, x:spots[k][0], y:spots[k][1], z:z.s.value, t:art.s.value }; });
+    closeDialog(); remember(function(){ var free = ids.filter(function(q){ return tentById(q) && !busyNr(q).length; }); if (free.length < ids.length) toast("Numre som er slettet eller i bruk, ble hoppet over."); return dropTents(free); });
+    addTents(list).catch(function(){}); toast((n === 1 ? "Nummer " + id + " er" : n + " plasser er") + " lagt på kartet. Dra " + (n === 1 ? "det" : "dem") + " på plass.");
+  }},[h("div",{class:"fgrid"},[h("label",{},["Første nummer", nr]), h("label",{},["Antall", cnt]), z.el, art.el]), msg, h("div",{class:"acts"},[h("button",{type:"submit", class:"btn", text:"Legg til"}), h("button",{type:"button", class:"btn ghost", text:"Avbryt", onclick:closeDialog})])])]);
+  nr.focus(); nr.select();
+}
+
+/* ---------- milepæler ---------- */
+function viewMilepaeler(main){
+  main.appendChild(head("Planlegging", "Milepæler", h("div",{id:"save-state", class:"save-state"})));
+  if (S.busy) main.appendChild(h("div",{class:"notice"},[h("span",{text:S.busy})]));
+  if (waiting(main, ["ms","oppsett"])) return;
+  var ms = sortedMs(), flow = h("div",{class:"flow"}), cols = [];
+  ms.forEach(function(m){ var k = m.m + ":" + m.d, l = cols[cols.length - 1]; if (l && l.k === k && l.i.length < 3) l.i.push(m); else cols.push({ k:k, i:[m] }); });
+  cols.forEach(function(c, n){
+    if (n) flow.appendChild(h("div",{class:"arrow", "aria-hidden":"true"}));
+    flow.appendChild(h("div",{class:"col"},[h("div",{class:"when", text:offsetLabel(c.i[0])})].concat(c.i.map(function(m){
+      var cls = m.status === "Ferdig" ? "done" : !m.m && !m.d ? "final" : m.dager != null && m.dager < 0 ? "late" : m.status === "Pågår" ? "prog" : "idle";
+      return h("div",{class:"node " + cls},[h("span",{class:"t", text:m.name}), m.ansvarlig ? h("span",{class:"who", text:m.ansvarlig}) : null, h("span",{class:"d", text: m.fristText + (cls !== "done" && m.dager != null ? "  ·  " + daysText(m.dager) : "")})]);
+    }))));
+  });
+  main.appendChild(h("section",{class:"panel"},[h("div",{class:"flow-scroll"},[flow])]));
+  var done = ms.filter(function(m){ return m.status === "Ferdig"; }).length, again = function(){ refreshAll(); };
+  var heltall = function(v){ return /^-?\d+$/.test(v) ? null : "Skriv et helt tall."; };
+  main.appendChild(h("section",{class:"panel"},[h("div",{class:"row"},[h("h2",{text:"Rediger"}), h("span",{class:"muted", text:done + " av " + ms.length + " ferdig"})]),
+    h("p",{class:"hint", text:"Fristen er første festivaldag minus måneder og dager. Bruk minus foran dager for noe som skjer etterpå. De tre som starter med «Frist:» styrer fristene i portalen, så navnet kan ikke endres her."}),
+    tbl(["Milepæl","Måneder før","Dager før","Frist","Status","Ansvarlig","Kommentar",""], ms.map(function(m){
+      return h("tr",{},[
+        h("td",{},[isFrist(m) ? h("b",{text:m.name}) : field({ label:"Milepæl", value:m.name, w:230, check:function(v){ return v ? null : "Milepælen må ha et navn."; }, save:function(v){ return saveMs(m, "A", txt(v)).then(function(){ m.name = v; }); }, after:again })]),
+        h("td",{},[field({ type:"number", label:"Måneder før for " + m.name, value:String(m.m), w:70, check:heltall, save:function(v){ return saveMs(m, "B", Number(v)); }, after:again })]),
+        h("td",{},[field({ type:"number", label:"Dager før for " + m.name, value:String(m.d), w:70, check:heltall, save:function(v){ return saveMs(m, "C", Number(v)); }, after:again })]),
+        h("td",{class:"ro"},[m.fristText || "Sett dato", m.status !== "Ferdig" && m.dager != null ? h("span",{class:"sub" + (m.dager < 0 ? " cell-miss" : ""), text:daysText(m.dager)}) : null]),
+        h("td",{},[field({ options:["Ikke startet","Pågår","Ferdig"], label:"Status for " + m.name, value:m.status, w:120, save:function(v){ return saveMs(m, "F", v).then(function(){ m.status = v; }); }, after:function(){ render(); } })]),
+        h("td",{},[field({ options:S.lists.team, label:"Ansvarlig for " + m.name, value:m.ansvarlig, w:110, save:function(v){ return saveMs(m, "G", txt(v)).then(function(){ m.ansvarlig = v; }); } })]),
+        h("td",{},[field({ label:"Kommentar til " + m.name, value:m.kommentar, w:180, save:function(v){ return saveMs(m, "H", txt(v)).then(function(){ m.kommentar = v; }); } })]),
+        h("td",{},[removeBtn("Fjern", "Fjern «" + m.name + "»?", isFrist(m) ? "Portalen bruker denne fristen." : S.ms.length <= 2 ? "Det må være minst to milepæler." : null, function(){ removeMs(m); })])
+      ]);
+    }), "edit"),
+    (function(){
+      var a = h("input",{type:"text", placeholder:"For eksempel: Bestille telt", style:"min-width:220px"}), b = h("input",{type:"number", value:"1", style:"width:90px"}), d = h("input",{type:"number", value:"0", style:"width:90px"});
+      return h("form",{style:"display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)", onsubmit:function(e){ e.preventDefault(); var n = a.value.trim(); if (!n){ a.focus(); return; } addMs(n, Math.max(0, Math.round(num(b.value) || 0)), Math.round(num(d.value) || 0)); }},
+        [h("label",{},["Ny milepæl", a]), h("label",{},["Måneder før", b]), h("label",{},["Dager før", d]), h("button",{type:"submit", class:"btn small", disabled: S.busy ? true : null, text:"Legg til milepæl"})]);
+    })()]));
+  setSaveState();
+}
+
+/* ---------- logg og oppsett ---------- */
+function viewLogg(main){
+  main.appendChild(head("E-post", "Purrelogg"));
+  if (waiting(main, ["logg","oppsett"])) return;
+  var wait = S.ko.filter(function(k){ return !k.status; }).length;
+  if (wait) main.appendChild(h("div",{class:"notice"},[h("span",{text:wait + (wait === 1 ? " e-post venter" : " e-poster venter") + " på å bli sendt. Skjer det ingenting på noen minutter, er ikke portalens jobb startet. Kjør oppsett i Apps Script."})]));
+  main.appendChild(h("section",{class:"panel"},[S.logg.length ? tbl(["Tidspunkt","Utstiller","Type","Manglet","Resultat"], S.logg.slice(0, 300).map(function(l){ return h("tr",{},[h("td",{class:"ro", text:l.tid}), h("td",{},[h("b",{text:l.navn}), h("span",{class:"sub", text:l.epost})]), h("td",{text:l.type}), h("td",{text:l.manglet}), h("td",{class: /^Sendt/.test(l.res) ? "cell-ok" : "cell-miss", text:l.res})]); })) : h("p",{class:"muted", text:"Ingen e-poster er sendt ennå."})]));
+}
+function viewOppsett(main){
+  main.appendChild(head("Skaperfest", "Oppsett", h("div",{id:"save-state", class:"save-state"})));
+  if (waiting(main, ["oppsett"])) return;
+  var save = function(k, conv){ return function(v){ return queue(function(){
+    return fresh("Oppsett!A4:A40").then(function(r){ var row = r.map(function(x){ return cell(x, 0); }).indexOf(k) + 4; if (row < 5) throw new Error("fant ikke innstillingen i arket");
+      return write("update_values", { range:"Oppsett!B" + row, values:[[conv ? conv(v) : txt(v)]] }); }).then(function(){ S.set[k] = v; }); }); }; };
+  var iso = function(d){ return d ? d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) : ""; };
+  var again = function(){ refreshAll(); };
+  var f = function(k, o){
+    o = o || {}; if (!S.setRow[k]) return null;
+    var el = o.ro ? h("input",{readonly:true, value:S.set[k] || "Ikke satt", "aria-label":k}) : field({ label:k, type:o.type, options:o.options, long:o.long, placeholder:o.ph, value: o.type === "date" ? iso(parseDate(S.set[k])) : S.set[k], check:o.check, after:again,
+      save:save(k, o.type === "date" ? function(v){ var m = v.match(/^(\d{4})-(\d\d)-(\d\d)$/); return m ? m[3] + "." + m[2] + "." + m[1] : ""; } : o.type === "number" ? function(v){ return v === "" ? "" : Number(v); } : o.options ? String : null) });
+    return h("label",{class:o.long ? "wide" : null},[k, el]);
+  };
+  var nat = function(v){ return /^\d+$/.test(v) ? null : "Skriv et helt tall."; }, mail = function(v){ return v && !/^\S+@\S+\.\S+$/.test(v) ? "Skriv en gyldig e-postadresse." : null; };
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Festivalen"}), h("p",{class:"hint", text:"Alle frister regnes ut fra første festivaldag."}), h("div",{class:"fgrid"},[f("Arrangement"), f("Første festivaldag",{type:"date"}), f("Siste festivaldag",{type:"date"}), f("Sted"), f("Mål, bekreftede utstillere",{type:"number", check:nat})])]));
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"E-post til utstillerne"}),
+    h("p",{class:"hint", text:"Når påminnelser er aktive, får alle bekreftede som ikke har fått e-post før, en velkomst neste morgen. Deretter sendes påminnelse før fristen, på fristdagen og videre til alt er levert. Det du sender selv fra appen, går uansett."}),
+    h("div",{class:"fgrid"},[f("Påminnelser aktive",{options:["Nei","Ja"]}), f("Dager før frist (første påminnelse)",{type:"number", check:nat}), f("Dager mellom påminnelser etter frist",{type:"number", check:nat}), f("Avsendernavn"), f("Svar-til e-post",{type:"email", check:mail}), f("Send fra",{type:"email", ph:"Tomt: kontoen som eier portalen", check:mail}), f("Kopi av e-poster til",{type:"email", ph:"Ingen kopi", check:mail})])]));
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Utstillerportalen"}), h("div",{class:"fgrid", style:"margin-top:10px"},[f("Lenke til utstillerinfo",{ph:"https://", check:function(v){ return v && !/^https:\/\//.test(v) ? "Lenken må starte med https://" : null; }}), f("Portal-adresse",{ro:true}), f("Drive-mappe for utstillermateriell",{ro:true}), f("Melding i portalen",{long:true, ph:"Kort beskjed som alle utstillerne ser"})])]));
+  if (S.setRow["Tilgang til nettappen"]) main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Nettversjonen av appen"}),
+    h("p",{class:"hint", text:"De som står her, kan logge inn på nettversjonen med en kode de får på e-post. De trenger ikke Claude. Skill adressene med komma. Fjerner du en adresse, mister personen tilgangen med en gang."}),
+    h("p",{},[h("a",{href:"https://erikstokke-maker.github.io/skaperfest-utstillerportal/app/", target:"_blank", rel:"noopener", text:"Åpne nettversjonen"})]),
+    h("div",{class:"fgrid"},[f("Tilgang til nettappen",{long:true, ph:"navn@eksempel.no, navn@eksempel.no", check:function(v){ var bad = String(v || "").split(/[\s,;]+/).filter(function(x){ return x && !/^\S+@\S+\.\S+$/.test(x); }); return bad.length ? "Ugyldig adresse: " + bad[0] : null; }})])]));
+  var used = S.team.map(function(x){ return x.row; }), nx = 5; while (used.indexOf(nx) >= 0) nx++;
+  var tm = function(v0, row){ return field({ label:v0 ? "Teammedlem" : "Nytt teammedlem", value:v0, placeholder: v0 ? "Tomt felt fjerner personen" : "Legg til person", save:function(v){ return queue(function(){ return fresh("Oppsett!G" + row).then(function(r){ if (cell(r[0], 0) !== v0) throw new Error("listen er endret i arket. Prøv igjen om litt"); return write("update_values", { range:"Oppsett!G" + row, values:[[txt(v)]] }); }); }); }, after:again }); };
+  main.appendChild(h("section",{class:"panel"},[h("h2",{text:"Team"}), h("p",{class:"hint", text:"De som kan velges som ansvarlig for utstillere og milepæler."}), h("div",{style:"display:flex;flex-direction:column;gap:6px;max-width:320px"}, S.team.map(function(x){ return tm(x.name, x.row); }).concat(nx <= 15 ? [tm("", nx)] : []))]));
+  setSaveState();
+}
+
+function copy(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ toast("Lenken er kopiert."); }, function(){ prompt_(text); });
+  else prompt_(text);
+}
+function prompt_(text){
+  var layer = document.getElementById("layer"); clear(layer);
+  var inp = h("input",{value:text, readonly:true, style:"width:100%"});
+  layer.appendChild(h("div",{class:"sheet-bg", onclick:function(e){ if (e.target === e.currentTarget) clear(layer); }},[h("div",{class:"sheet"},[h("h2",{text:"Portal-lenke"}), h("p",{class:"muted", text:"Marker og kopier lenken:"}), inp, h("button",{type:"button", class:"btn ghost", text:"Lukk", onclick:function(){ clear(layer); }})])]));
+  inp.select();
+}
+
+var ERR = {
+  logged_out:"Du er logget ut. Logg inn på nytt.",
+  offline:"Fikk ikke kontakt med serveren. Sjekk nettet. Appen prøver igjen automatisk.",
+  needs_reauth:"Google-koblingen må kobles til på nytt: claude.ai, Innstillinger, Koblinger.",
+  server_not_connected:"Koblingen er ikke lagt til. Legg den til under Innstillinger, Koblinger på claude.ai.",
+  selection_required:"Du har flere koblinger med samme navn. Velg én når claude.ai spør.",
+  not_in_manifest:"Appen har ikke fått tilgang til koblingen. Gi tilgang i appens tillatelser.",
+  blocked_by_policy:"Organisasjonen din har sperret denne koblingen for appen.",
+  approval_required:"Handlingen trenger din godkjenning.",
+  server_unavailable:"Google svarte ikke. Prøv igjen om litt."
+};
+function errText(err){ var c = err && err.code; return ERR[c] || (err && err.message) || "ukjent feil"; }
+// Full feilbeskrivelse med kode og eventuell melding fra koblingen, for feilsøking.
+function errDetail(err){
+  if (!err) return "ukjent feil";
+  var parts = [ERR[err.code] || err.message || "ukjent feil"];
+  try {
+    var r = err.result, c = r && r.content;
+    if (Array.isArray(c)) c.forEach(function(x){ if (x && x.type === "text" && x.text) parts.push(String(x.text).slice(0, 400)); });
+    else if (r && r.structuredContent) parts.push(JSON.stringify(r.structuredContent).slice(0, 400));
+  } catch(e){}
+  if (err.code) parts.push("(kode: " + err.code + (err.retryable ? ", kan prøves igjen" : "") + ")");
+  return parts.join(" ");
+}
+
+
+/* ---------- tegne siden ---------- */
+function editing(){ var ae = document.activeElement; return !!(ae && ae.closest && ae.closest("#main") && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)); }
+document.getElementById("main").addEventListener("focusout", function(){ setTimeout(function(){ if (S.deferred && !editing()) render(); }, 300); });
+var VIEWS = { oversikt:viewOversikt, utstillere:viewUtstillere, utstiller:viewUtstiller, kart:viewKart, logistikk:viewLogistikk, milepaeler:viewMilepaeler, logg:viewLogg, oppsett:viewOppsett };
+function render(force){
+  if (!force && (editing() || S.saving || S.drag || (S.mapEdit && document.querySelector("#layer .sheet")))){ S.deferred = true; renderSide(); return; }
+  S.deferred = false; renderSide();
+  var ms_ = document.querySelector(".map-scroll"); if (ms_) S.mapX = ms_.scrollLeft;
+  var main = document.getElementById("main"); clear(main);
+  var errs = Object.keys(S.errors);
+  if (errs.length) main.appendChild(h("div",{class:"notice"},[h("span",{style:"flex:1 1 260px", text: ERR[S.errors[errs[0]]] || "Noe av dataene kunne ikke hentes fra arket. Appen prøver igjen automatisk."}), h("button",{type:"button", class:"btn small", text:"Prøv igjen", onclick:refreshAll})]));
+  if (S.noMcp) main.appendChild(h("div",{class:"notice"},[h("span",{text:"Logg inn for å se data fra styringsarket."})]));
+  (VIEWS[S.view] || viewOversikt)(main);
+  if (DESK && DESK.app && DESK.app.dock){ var n = followUp().length + lateMs().length; DESK.app.dock.setBadge(n ? String(n) : "").catch(function(){}); }
+}
+var RANGES = [{key:"oppsett", range:"Oppsett!A4:H40"}, {key:"ms", range:"Milepæler!A4:H60"}, {key:"u", range:"Utstillere!A4:AR1000"}, {key:"kart", range:"Kart!A4:K200"}, {key:"logg", range:"Purrelogg!A4:F3000"}, {key:"ko", range:"Utsending!A4:F3000"}];
+function apply(key, res){
+  var rows = valuesOf(res);
+  if (key === "oppsett") parseOppsett(rows); else if (key === "ms") parseMs(rows); else if (key === "u") { if (S.saving) return; parseU(rows); } else if (key === "kart") { if (S.saving || S.drag) return; parseKart(rows); }
+  else if (key === "logg") S.logg = rows.slice(1).filter(function(r){ return cell(r,0); }).map(function(r){ return { tid:cell(r,0), navn:cell(r,1), epost:cell(r,2), type:cell(r,3), manglet:cell(r,4), res:cell(r,5) }; }).reverse();
+  else S.ko = rows.slice(1).filter(function(r){ return cell(r,1); }).map(function(r){ return { navn:cell(r,1), epost:cell(r,2), status:cell(r,5) }; });
+  S.loaded[key] = true; delete S.errors[key];
+  var t = (res.cache && res.cache.storedAt) || Date.now(); if (!S.stamp || t > S.stamp) S.stamp = t;
+  render();
+}
+function fail(key, err){
+  var code = (err && err.code) || "upstream_error";
+  if (["needs_reauth","server_not_connected","not_in_manifest","blocked_by_policy"].indexOf(code) >= 0){ S.loaded = {}; S.u = []; S.ms = []; S.logg = []; S.ko = []; }
+  S.errors[key] = code; render();
+}
+function watchAll(){ RANGES.forEach(function(r){ S.mcp.watchTool(SHEETS, "get_values", { spreadsheetId:SHEET_ID, range:r.range }, function(ev){ if (ev.type === "data") apply(r.key, ev.result); else fail(r.key, ev.error); }, { refetchInterval:90000 }); }); }
+function refreshAll(){ return Promise.all(RANGES.map(function(r){ return S.mcp.callTool(SHEETS, "get_values", { spreadsheetId:SHEET_ID, range:r.range }).then(function(res){ apply(r.key, res); }, function(err){ fail(r.key, err); }); })); }
+
+/* ---------- desktop ---------- */
+var DESK = null;
+var INSTALL = { state:null, button:function(){
+  var open = INSTALL.state === "installed" && DESK && DESK.install && DESK.install.open;
+  return h("button",{type:"button", text: open ? "Åpne appen" : "Installer som app", onclick:function(){
+    DESK.install[open ? "open" : "request"]().then(function(st){ if (st === "installed") { INSTALL.state = "installed"; renderSide(); } }, function(){});
+  }});
+}};
+function drawIcon(){
+  var load = function(src){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = no; i.src = src; }); };
+  return Promise.all([load(LOGO), load(ICON_TOOL)]).then(function(im){
+    var c = document.createElement("canvas"); c.width = c.height = 512; var g = c.getContext("2d"), dot = function(x, y, r, col){ g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    g.beginPath(); g.roundRect ? g.roundRect(0,0,512,512,112) : g.rect(0,0,512,512); g.clip();
+    g.fillStyle = "#161738"; g.fillRect(0,0,512,512);
+    for (var y = 0; y < 6; y++) for (var x = 0; x < 6; x++) dot(330 + x*30, 300 + y*30, 5, "#34355a");
+    g.strokeStyle = "#09C29C"; g.lineWidth = 18; g.beginPath(); g.arc(512, 0, 190, 0, 7); g.stroke();
+    g.save(); g.translate(120, 395); g.rotate(-0.5); var w = 210, h = w * im[1].height / im[1].width; g.drawImage(im[1], -w/2, -h/2, w, h); g.restore();
+    dot(82, 90, 26, "#F8E430"); dot(440, 250, 20, "#CC4D8B"); dot(462, 120, 14, "#9C68CE");
+    g.drawImage(im[0], 106, 72, 300, 300);
+    ["#F8E430","#CC4D8B","#09C29C","#9C68CE"].forEach(function(col, k){ g.fillStyle = col; g.fillRect(k*128, 484, 128, 28); });
+    return c.toDataURL("image/png");
+  });
+}
+
+/* ---------- boot ---------- */
+render();
+/* ---------- nettversjonen: innlogging og kall via portalskriptet ---------- */
+var API = "https://script.google.com/macros/s/AKfycbxtlW-r2RJpFt4xaaH5ZHH2oU6xJa0h8-BfwtezbBYgDEMPnKrHV_HDTpinnS3Ijk3K/exec", TOKEN_KEY = "skaperfest-app-innlogging";
+var WEB = { watch: [], timer: null, inv: null, started: false };
+function token(){ try { return localStorage.getItem(TOKEN_KEY) || ""; } catch(e){ return ""; } }
+function setToken(t){ try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch(e){} }
+function api(fn, args){
+  return fetch(API, { method:"POST", credentials:"omit", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify({ fn:fn, args:args }) })
+    .then(function(r){ return r.json(); }, function(){ var e = new Error("Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen."); e.code = "offline"; throw e; })
+    .then(function(j){
+      if (j && j.error === "LOGG_INN"){ var e = new Error("Du er logget ut."); e.code = "logged_out"; loggedOut(); throw e; }
+      if (!j || j.error){ throw new Error((j && j.error) || "Ukjent svar fra serveren."); }
+      return j.data;
+    });
+}
+function fetchWatch(w){ return WEB.mcp.callTool(w.server, w.tool, w.input).then(function(res){ w.handler({ type:"data", result:res }); }, function(err){ w.handler({ type:"error", error:err }); }); }
+function refetch(){ if (S.mcp) WEB.watch.forEach(fetchWatch); }
+WEB.mcp = {
+  callTool:function(server, tool, input){ return api("appKall", [token(), server, tool, input]); },
+  watchTool:function(server, tool, input, handler){ var w = { server:server, tool:tool, input:input, handler:handler }; WEB.watch.push(w); fetchWatch(w); return function(){ WEB.watch = WEB.watch.filter(function(x){ return x !== w; }); }; },
+  invalidate:function(){ clearTimeout(WEB.inv); WEB.inv = setTimeout(refetch, 400); return Promise.resolve(); }
+};
+function startData(email){
+  closeLogin(); showUser(email);
+  S.noMcp = false; S.mcp = WEB.mcp;
+  if (!WEB.started){ WEB.started = true; watchAll(); WEB.timer = setInterval(function(){ if (!document.hidden) refetch(); }, 90000);
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) refetch(); }); }
+  else refetch();
+  render(true);
+}
+function loggedOut(){ S.mcp = null; S.noMcp = true; setToken(""); showUser(""); openLogin(); render(true); }
+function showUser(email){
+  var box = document.getElementById("web-user");
+  if (!box){ box = h("div",{id:"web-user", class:"web-user"}); document.body.appendChild(box); }
+  clear(box); if (!email) return;
+  box.appendChild(h("span",{text:email}));
+  box.appendChild(h("button",{type:"button", text:"Logg ut", onclick:function(){ var t = token(); setToken(""); api("appLoggut", [t]).catch(function(){}); location.reload(); }}));
+}
+function closeLogin(){ var x = document.getElementById("web-login"); if (x) x.remove(); }
+function openLogin(){
+  closeLogin();
+  var msg = h("p",{class:"web-msg", role:"alert"}), step = 1, email = "";
+  var mail = h("input",{type:"email", autocomplete:"email", placeholder:"navn@eksempel.no", "aria-label":"E-postadresse"});
+  var code = h("input",{type:"text", inputmode:"numeric", autocomplete:"one-time-code", maxlength:"6", placeholder:"123456", "aria-label":"Kode fra e-posten"});
+  var btn = h("button",{type:"submit", class:"btn", text:"Send meg en kode"});
+  var back = h("button",{type:"button", class:"btn ghost", text:"Bruk en annen adresse", onclick:function(){ step = 1; draw(); }});
+  var body = h("div");
+  var draw = function(){ clear(body); msg.textContent = ""; msg.className = "web-msg";
+    if (step === 1){ body.appendChild(h("label",{},["E-postadresse", mail])); body.appendChild(h("div",{class:"acts"},[btn])); btn.textContent = "Send meg en kode"; setTimeout(function(){ mail.focus(); }, 0); }
+    else { body.appendChild(h("p",{class:"muted", text:"Har " + email + " tilgang, kommer det en kode på e-post om litt. Sjekk søppelpost hvis den ikke dukker opp."})); body.appendChild(h("label",{},["Kode fra e-posten", code])); body.appendChild(h("div",{class:"acts"},[btn, back])); btn.textContent = "Logg inn"; code.value = ""; setTimeout(function(){ code.focus(); }, 0); }
+  };
+  var form = h("form",{class:"web-card", novalidate:true, onsubmit:function(e){ e.preventDefault();
+    var bad = function(t){ btn.disabled = false; msg.className = "web-msg bad"; msg.textContent = t; };
+    if (step === 1){
+      email = mail.value.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(email)) return bad("Skriv en gyldig e-postadresse.");
+      btn.disabled = true; msg.textContent = "Sender …";
+      api("appKode", [email]).then(function(){ btn.disabled = false; step = 2; draw(); }, function(err){ bad(err.message); });
+    } else {
+      var c = code.value.replace(/\s/g, ""); if (!/^\d{6}$/.test(c)) return bad("Koden har seks sifre.");
+      btn.disabled = true; msg.textContent = "Logger inn …";
+      api("appLogginn", [email, c]).then(function(r){ setToken(r.token); startData(r.epost); }, function(err){ bad(err.message); });
+    } }},[h("h1",{text:"Skaperfest"}), h("p",{class:"muted", text:"Styringsverktøyet for teamet. Logg inn med e-postadressen din, så får du en kode."}), body, msg]);
+  draw();
+  document.body.appendChild(h("div",{id:"web-login", class:"web-login"},[form]));
+}
+(function(){
+  var css = document.createElement("style");
+  css.textContent = ".web-login{position:fixed;inset:0;z-index:1000;background:rgba(22,23,56,.92);display:flex;align-items:center;justify-content:center;padding:18px}" +
+    ".web-card{background:#fff;color:#161738;border-radius:12px;padding:26px 26px 18px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(0,0,0,.3);border-top:8px solid #F8E430}" +
+    ".web-card h1{margin:0 0 6px;font-size:26px}.web-card label{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:14px 0 4px}" +
+    ".web-card input{font:inherit;padding:10px 12px;border:1px solid #D9D8D6;border-radius:6px}.web-card .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}" +
+    ".web-msg{min-height:1.2em;font-size:14px;margin:10px 0 0}.web-msg.bad{color:#A84375}" +
+    ".web-user{position:fixed;right:12px;bottom:12px;z-index:900;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #D9D8D6;border-radius:8px;padding:4px 6px 4px 10px;font-size:13px;color:#5d5e7a;box-shadow:0 2px 8px rgba(0,0,0,.08)}" +
+    ".web-user:empty{display:none}.web-user button{font:inherit;font-weight:600;border:0;background:#F8E430;color:#161738;border-radius:5px;padding:4px 10px;cursor:pointer}";
+  document.head.appendChild(css);
+  S.noMcp = true; render(true);
+  var t = token();
+  if (!t) return openLogin();
+  api("appHvem", [t]).then(function(r){ startData(r.epost); }, function(err){ if (err.code !== "logged_out") { openLogin(); var m = document.querySelector(".web-msg"); if (m){ m.className = "web-msg bad"; m.textContent = err.message; } } });
+})();
+
+})();
+</script>
+
+</body></html>
