@@ -48,6 +48,15 @@
   .msg.err{color:var(--red)}
   .ok{border-color:var(--done);background:var(--done-bg)}
   dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 18px}dt{color:var(--muted)}dd{margin:0;font-weight:600}
+  .sum{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:8px 18px;border-top:1px solid var(--line);padding-top:12px}
+  .sum dd{font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
+  .sum dd.empty{color:var(--muted)}
+  @media (max-width:560px){.sum{grid-template-columns:1fr;gap:0}.sum dd{margin-bottom:10px}}
+  button.ghost{background:#fff;border:1px solid var(--navy)}
+  .thumbs{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 6px}
+  .thumbs figure{margin:0;width:132px}
+  .thumbs .pic{width:132px;height:132px;border:1px solid var(--line);border-radius:8px;background:#fff center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)}
+  .thumbs figcaption{font-size:13px;color:var(--muted);margin-top:3px}
 </style>
 </head>
 <body>
@@ -60,6 +69,8 @@
 let D = null;
 let LANG = (D && D.lang) || 'no';
 const DRAFT = {}; // det som er skrevet, men ikke lagret, overlever lagring av en annen del og språkbytte
+const EDIT = {}; // delene som er åpnet for endring
+let FILES = null, FILES_FOR = ''; // forhåndsvisning av opplastede filer, hentes etter at siden vises
 const main = document.getElementById('main');
 const t = (no, en) => LANG === 'en' ? en : no;
 
@@ -107,10 +118,46 @@ function render(flash){
     D.event.info ? el('p', {}, [el('a', {href:D.event.info, target:'_blank', rel:'noopener', text:t('Les hele utstillerinfoen', 'Read the full exhibitor information')})]) : null]));
 
   D.items.forEach(i => main.append(i.fields ? formCard(i) : fileCard(i)));
+  D.items.filter(i => i.ext).forEach(showFiles);
+  loadFiles();
+}
+function loadFiles(){
+  if (!D || FILES_FOR === D.code || !D.items.some(i => i.ext && i.done)) return;
+  const code = FILES_FOR = D.code; FILES = null;
+  run('filer', [code], f => { if (D && D.code === code){ FILES = f; D.items.filter(i => i.ext).forEach(showFiles); } }, () => { FILES = {}; D && D.items.filter(i => i.ext).forEach(showFiles); });
+}
+function showFiles(i){
+  const box = document.getElementById('t-' + i.key);
+  if (!box) return;
+  box.textContent = '';
+  if (!i.done) return;
+  if (!FILES){ box.append(el('p', {class:'hint', text:t('Henter forhåndsvisning …', 'Loading preview …')})); return; }
+  const list = FILES[i.key] || [];
+  if (!list.length){ box.append(el('p', {class:'hint', text:t('Vi har mottatt filen, men kan ikke vise den her.', 'We have received the file, but cannot show it here.')})); return; }
+  box.append(el('p', {class:'hint', text: list.length > 1 ? t('Dette har dere lastet opp (nyeste først):', 'You have uploaded (newest first):') : t('Dette har dere lastet opp:', 'You have uploaded:')}));
+  box.append(el('div', {class:'thumbs'}, list.map(f => {
+    const pic = el('div', {class:'pic', role:'img', 'aria-label': t(i.no, i.en) + ' ' + f.dato, text: f.bilde ? '' : f.type});
+    if (/^data:image\//.test(f.bilde)) pic.style.backgroundImage = 'url("' + f.bilde + '")';
+    return el('figure', {}, [pic, el('figcaption', {text: f.type + ', ' + f.dato})]);
+  })));
+}
+function shown(f, v){
+  if (!v) return '';
+  if (f.t === 'sel'){ const o = f.opts.find(x => x[0] === v); return o ? t(o[0], o[1]) : v; }
+  if (f.t === 'yn') return v === 'Nei' ? t('Nei', 'No') : v.replace(/^Ja/, t('Ja', 'Yes'));
+  return String(v);
 }
 function tag(i){ const f = t(i.fristNo, i.fristEn); return i.done ? (LANG === 'en' ? i.done.replace('Levert', 'Delivered') : i.done) : f ? t('Frist ', 'Deadline ') + f : t('Mangler', 'Missing'); }
 
 function formCard(i){
+  if (i.done && !EDIT[i.key] && !DRAFT[i.key]){
+    const rows = [];
+    i.fields.forEach(f => { const v = shown(f, D.values[f.c]); rows.push(el('dt', {text:t(f.no, f.en)}), el('dd', {class: v ? '' : 'empty', text: v || '–'})); });
+    return el('section', {class:'card', id:'s-' + i.key}, [el('h2', {text:t(i.no, i.en)}),
+      el('p', {class:'hint', text:tag(i) + t('. Dette har dere sendt inn:', '. This is what you have submitted:')}),
+      el('dl', {class:'sum'}, rows),
+      el('button', {type:'button', class:'ghost', text:t('Endre', 'Edit'), onclick: () => { EDIT[i.key] = true; const n = formCard(i); document.getElementById('s-' + i.key).replaceWith(n); const c = n.querySelector('input,select,textarea'); c && c.focus(); }})]);
+  }
   const msg = el('div', {class:'msg', role:'alert'}), btn = el('button', {type:'submit', text:t('Lagre', 'Save')});
   const kids = [el('h2', {text:t(i.no, i.en)}), el('p', {class:'hint', text:t(i.hintNo, i.hintEn)})];
   const get = {};
@@ -136,10 +183,11 @@ function formCard(i){
     c.value = val; get[f.c] = () => c.value;
     kids.push(el('label', {for:id, text:label}), c);
   });
-  kids.push(btn, msg);
+  const cancel = i.done ? el('button', {type:'button', class:'ghost', text:t('Avbryt', 'Cancel'), style:'margin-left:10px', onclick: () => { delete DRAFT[i.key]; delete EDIT[i.key]; document.getElementById('s-' + i.key).replaceWith(formCard(i)); }}) : null;
+  kids.push(el('div', {}, [btn, cancel]), msg);
   return el('form', {class:'card', id:'s-' + i.key, novalidate:true, oninput:store, onchange:store, onsubmit: e => {
     e.preventDefault(); store(); btn.disabled = true; msg.className = 'msg'; msg.textContent = t('Lagrer …', 'Saving …');
-    run('saveSection', [D.code, i.key, DRAFT[i.key], LANG], nd => { delete DRAFT[i.key]; D = nd; ok(t(i.no, i.en) + t(' er lagret.', ' is saved.')); },
+    run('saveSection', [D.code, i.key, DRAFT[i.key], LANG], nd => { delete DRAFT[i.key]; delete EDIT[i.key]; D = nd; ok(t(i.no, i.en) + t(' er lagret.', ' is saved.')); },
       err => { btn.disabled = false; msg.className = 'msg err'; msg.textContent = err.message; });
   }}, kids);
 }
@@ -155,12 +203,13 @@ function fileCard(i){
     btn.disabled = true; msg.className = 'msg'; msg.textContent = t('Laster opp …', 'Uploading …');
     const r = new FileReader();
     r.onerror = () => bad(t('Kunne ikke lese filen. Prøv igjen.', 'Could not read the file. Try again.'));
-    r.onload = () => run('uploadFile', [D.code, i.key, f.name, String(r.result).split(',')[1] || '', LANG], nd => { D = nd; ok(t(i.no, i.en) + t(' er lastet opp.', ' is uploaded.')); },
+    r.onload = () => run('uploadFile', [D.code, i.key, f.name, String(r.result).split(',')[1] || '', LANG], nd => { D = nd; FILES = null; FILES_FOR = ''; ok(t(i.no, i.en) + t(' er lastet opp.', ' is uploaded.')); },
       err => bad(err.message));
     r.readAsDataURL(f);
   });
   return el('section', {class:'card', id:'s-' + i.key}, [el('h2', {text:t(i.no, i.en)}), el('p', {class:'hint', text:t(i.hintNo, i.hintEn)}),
     i.done ? el('p', {}, [el('strong', {text:tag(i) + t('. Dere kan laste opp flere filer.', '. You can upload more files.')})]) : null,
+    el('div', {id:'t-' + i.key}),
     el('label', {for:id, text:t('Velg fil (', 'Choose file (') + i.file + t(', maks 25 MB)', ', max 25 MB)')}), inp, el('div', {}, [btn]), msg]);
 }
 const API = 'https://script.google.com/macros/s/AKfycbxtlW-r2RJpFt4xaaH5ZHH2oU6xJa0h8-BfwtezbBYgDEMPnKrHV_HDTpinnS3Ijk3K/exec';
