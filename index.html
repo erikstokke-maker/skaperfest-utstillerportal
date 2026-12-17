@@ -114,7 +114,7 @@ function render(flash){
   if (p.rigg) rows.push(el('dt', {text:t('Riggetid', 'Setup time')}), el('dd', {text:p.rigg}));
   if (D.event.kontakt) rows.push(el('dt', {text:t('Spørsmål', 'Questions')}), el('dd', {text:D.event.kontakt}));
   main.append(el('section', {class:'card'}, [el('h2', {text:t('Praktisk informasjon', 'Practical information')}),
-    D.event.melding ? el('p', {text:D.event.melding}) : null, el('dl', {}, rows),
+    D.event.melding ? el('p', {text:t(D.event.melding, D.event.meldingEn || D.event.melding)}) : null, el('dl', {}, rows),
     D.event.info ? el('p', {}, [el('a', {href:D.event.info, target:'_blank', rel:'noopener', text:t('Les hele utstillerinfoen', 'Read the full exhibitor information')})]) : null]));
 
   D.items.forEach(i => main.append(i.fields ? formCard(i) : fileCard(i)));
